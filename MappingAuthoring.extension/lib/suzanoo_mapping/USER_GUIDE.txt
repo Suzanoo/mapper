@@ -1,0 +1,55 @@
+Mapper — Quick Guide (HELP-01)
+Canonical user guide: this exact UTF-8 file is bundled with the extension and read by Help offline.
+
+## Create New Mapping
+Prepare a saved, unmodified, non-workshared native host RVT, a supported P6 Professional V24.12 XML, and a writable local NTFS folder. One local writer and one imported schedule snapshot per work file. Mapper never saves or modifies Revit geometry or parameters.
+
+1. New mapping: choose XML, then one P6 project. Check counts/warnings and choose a NEW .mapping.json filename. This creates empty mapping work with a stored schedule snapshot; it does not update an existing file.
+2. Expand WBS and select an Activity. A WBS heading is navigation only and clears the target. Check target code/name before assigning. Search retains ancestors; hiding the selected Activity clears it. Collapse alone may leave the target selected.
+3. Select native elements in Revit, then Capture Revit selection. Check eligible/excluded counts. Supported instances: Walls, Floors, Structural Columns and Structural Framing. Links, types, CAD, containers, Parts and nested families are excluded.
+4. Add captured to Activity, review the confirmation, then confirm. Every changed batch auto-saves; the summary shows the committed revision.
+
+Example: select all first-floor columns yourself, capture them and add to งานเทเสาชั้น 1. Select a formwork Activity and Add the same captured elements: both sets of relationships remain. Mapper does not infer floors/zones from Activity names. Adding an existing element–activity pair is a no-op.
+
+The captured buffer is a copy of the last captured native selection, not a live connection. Changing selection in Revit does not change Add's input until Capture is clicked again. Capture can return zero and replace the previous buffer. Capture alone does not save mapping work.
+
+## Open, Continue & Edit
+Open work: choose .mapping.json, then confirm SAME logical-model lineage. RVT copies can share native IDs; a matching filename or ID does not prove that a different project/fork is the same model. Original XML is not required to reopen: its normalized snapshot is embedded.
+
+Each review row is one element–Activity relationship. One element may appear in several rows. Ctrl/Shift selects multiple rows. Text search, target-only and captured-only filters combine; an empty filtered list does not mean mappings were lost. Clear review filters to see all rows. “Captured only” uses the captured buffer, not current native selection.
+
+Select in Revit selects resolved elements for the chosen rows. It does not zoom/isolate, write the model or replace the captured buffer. Missing/ineligible elements are reported; they are never rebound to replacement elements.
+Change Activity changes only selected relationship endpoints to the chosen target. Duplicate-pair collisions reject the entire batch. To retain the old Activity too, use Add instead. Remove relationships deletes only selected pairs, never the native elements or their other mappings. Edit note applies one note to every selected row; blank clears notes. Confirmed changes auto-save and replace the previous-revision backup.
+
+Check saved work and Validate currently perform the same checks. Neither writes a pending queue or saves the RVT: edits are already saved. There is no separate Save/Discard workflow.
+Undo last edit restores one previous committed Mapping state in this session as a NEW saved revision. It is not Revit Undo or a multi-step history browser. After Undo the slot clears. Close work, switching work files or restarting clears session Undo and capture; saved relationships/notes remain.
+
+Close work releases the writer lock. Closing the palette does likewise; wait for pending requests first. To continue after restart, open the saved host and .mapping.json again. If the RVT was modified, save it before using guarded commands. After Save As, close/reopen work and confirm model lineage.
+
+## P6 Schedule Changed
+Compare source XML compares the entire selected file's contents with the originally imported bytes. It does NOT update the schedule. Identical bytes match even under another filename. Different bytes may reflect dates, names, IDs, WBS, whitespace or another project in the XML: comparison does not identify which Activities changed.
+
+“Different file contents” is a non-destructive result. Stored schedule, dates and mappings remain unchanged. Continue only if using the OLD imported schedule is intended. No recovery is needed just because a comparison differs.
+
+Schedule revision refresh/migration is unsupported. New mapping creates independent work; it does not carry existing relationships into a revised schedule. Do not edit JSON hashes/keys to force a refresh. If updated dates are essential, retain the existing work and request separately authorized revision support.
+
+A later Validate/Export still uses the stored snapshot, even after a mismatch. A successful export does not mean the latest P6 dates were applied. Source comparison results are session messages, not a persisted migration state.
+
+## Validate & Export
+Validate checks the saved working data and disk checksum, model binding, exact native identities and relevant dates. Review each element/Activity reason. Open the correct host or investigate missing elements; do not simply remove relationships to make the result green. Unresolved native elements block export and are not assigned to replacements.
+
+Relationship-valid does not mean all model elements/Activities are mapped or the construction assignment is correct. Empty work may be structurally valid but cannot be exported. Time-ready checks current StartDate/FinishDate for mapped Activities; missing dates or mixed timezone awareness can produce false. Relationship exchange can still proceed with time_ready=false. No dates are invented or refreshed.
+
+Export: review counts/readiness, then choose a NEW filename. It writes a renderer-independent .exchange.json from the stated working revision, using the stored schedule and currently resolved element metadata. It never overwrites an existing destination or changes work. Canceling export creates no output.
+
+Success guarantees the implemented data checks passed and output was written. It does NOT guarantee current P6 dates, IFC correspondence, geometry, a viewer-ready 4D simulation, CPM logic, engineering correctness, completeness or quantities. No renderer is selected.
+
+## Files, Recovery & Messages
+.mapping.json = editable work, embedded schedule, relationships and history. Reopen this to continue.
+.exchange.json = derived output for external consumption. It cannot be opened as editable work and contains no geometry/IFC crosswalk.
+.mapping.json.bak = one preceding committed revision, not a full backup archive; may be absent before the first edit. Recover backup reads it and creates a NEW work file with a recovery revision. Inspect that older state; the original is never overwritten. Make long-term copies after Close work.
+.lock = writer marker; the OS releases the lock after process exit. Never delete a live lock file to bypass another writer. Close the other session or check folder permissions.
+
+Edits commit externally. A failure BEFORE publication can leave the previous saved bytes unchanged. A failure AFTER saving, while checking the model or refreshing the UI, does not roll back the edit. Read the reported saved revision/path and do not repeat the edit blindly. If the write outcome is uncertain, preserve the file and inspect/reopen before retrying. Do not manually overwrite corrupt or externally changed work; use a valid backup to a NEW filename if needed.
+
+Informational results and cancellation appear in the status area. Missing prerequisites explain what to select/open. Unsupported operations explain the limitation. File/lock failures need corrective action. Unexpected errors retain technical diagnostics in Details and pyRevit output. Report the action, saved outcome and details to your Coordinator; do not assume an error means nothing was saved.

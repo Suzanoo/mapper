@@ -7,9 +7,12 @@ Recorded 2026-10-13; authority: current Product Owner authorization.
 | MS-0 feasibility | Accepted and closed by PO | Earlier desktop trial; no new MS-0 campaign performed |
 | MS-1 host authoring | Accepted by PO | Functional baseline preserved; historical initial report remains unchanged |
 | Mapper bootstrap | Remote baseline confirmed | Read-only GitHub inspection found main at 69c50faa97569d946d43723b2df0e0fafb4d22a4 |
-| UI-01 WBS tree | Implemented and automated-tested; PO Desktop Acceptance pending | Current report and evidence; no actual Revit run in this delivery |
+| UI-01 WBS tree | Accepted and closed by PO; merged at main 9f1cc16 | All five PO Desktop gates PASS, as stated in HELP-01 authorization |
+| HELP-01 workflows/feedback | Implementation delivered; Coordinator review and PO Desktop Acceptance pending | Automated evidence is separate from actual Revit/WPF verification |
 | Roadmap | Investigation complete; proposed only | No future milestone implemented or authorized |
 
-Remote confirmation is a point-in-time observation, not an integration claim for this overlay. Work performed no Git operations. Current source initially contradicted the root README's migration-pending wording; README now describes the files actually present.
+HELP-01 baseline is the pinned commit `9f1cc16652a7ec9b339596dc77dd661fc547b5ff`, read and verified through GitHub GET APIs. No older baseline is used. Historical remote confirmation above is a point-in-time observation, not an integration claim for HELP-01. Work performed no Git operations. Current source initially contradicted the root README's migration-pending wording; README now describes the files actually present.
 
 Future acceptance entries should record PO decision/date and desktop evidence, including unavailable or failed cases. Do not convert mock results into desktop results.
+
+HELP-01 gates: implementation delivery → Coordinator review → PO Desktop Acceptance → PO approval → authorized Git merge → milestone closure. REV-01 remains a proposal, not authorized work.

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SYNTHETIC regression fixture; not a customer schedule or desktop evidence. -->
+<APIBusinessObjects xmlns="http://xmlns.oracle.com/Primavera/P6Professional/V24.12/API/BusinessObjects" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Project>
+    <ObjectId>5380</ObjectId><Id>DEMO</Id><Name>Mapper synthetic ไทย English</Name><DataDate>2026-01-01T08:00:00</DataDate>
+    <WBS><ObjectId>10</ObjectId><ProjectObjectId>5380</ProjectObjectId><Code>BLD</Code><Name>Building อาคาร</Name><ParentObjectId xsi:nil="true"/><SequenceNumber>1</SequenceNumber></WBS>
+    <WBS><ObjectId>11</ObjectId><ProjectObjectId>5380</ProjectObjectId><Code>L1</Code><Name>ชั้น 1</Name><ParentObjectId>10</ParentObjectId><SequenceNumber>2</SequenceNumber></WBS>
+    <WBS><ObjectId>12</ObjectId><ProjectObjectId>5380</ProjectObjectId><Code>L2</Code><Name>Level 2</Name><ParentObjectId>10</ParentObjectId><SequenceNumber>3</SequenceNumber></WBS>
+    <WBS><ObjectId>20</ObjectId><ProjectObjectId>5380</ProjectObjectId><Code>EXT</Code><Name>External works</Name><ParentObjectId xsi:nil="true"/><SequenceNumber>4</SequenceNumber></WBS>
+    <Activity><ObjectId>101</ObjectId><GUID>{00000000-0000-0000-0000-000000000101}</GUID><Id>A100</Id><Name>งานเหล็กเสา</Name><ProjectObjectId>5380</ProjectObjectId><WBSObjectId>11</WBSObjectId><Type>Task Dependent</Type><Status>Not Started</Status><StartDate>2026-02-01T08:00:00</StartDate><FinishDate>2026-02-03T17:00:00</FinishDate><ActualStartDate xsi:nil="true"/></Activity>
+    <Activity><ObjectId>102</ObjectId><GUID>{00000000-0000-0000-0000-000000000102}</GUID><Id>A200</Id><Name>Formwork</Name><ProjectObjectId>5380</ProjectObjectId><WBSObjectId>11</WBSObjectId><Type>Task Dependent</Type><Status>Not Started</Status><StartDate>2026-02-04T08:00:00</StartDate><FinishDate>2026-02-05T17:00:00</FinishDate></Activity>
+    <Activity><ObjectId>103</ObjectId><GUID>{00000000-0000-0000-0000-000000000103}</GUID><Id>A300</Id><Name>เทคอนกรีต Concrete</Name><ProjectObjectId>5380</ProjectObjectId><WBSObjectId>12</WBSObjectId><Type>Task Dependent</Type><Status>Not Started</Status><StartDate>2026-02-06T08:00:00</StartDate><FinishDate>2026-02-06T17:00:00</FinishDate></Activity>
+  </Project>
+</APIBusinessObjects>

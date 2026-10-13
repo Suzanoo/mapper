@@ -1,0 +1,85 @@
+MAPPER HELP-01 CHANGED-FILES MANIFEST
+Baseline: 9f1cc16652a7ec9b339596dc77dd661fc547b5ff
+Complete file overlay; retain unchanged baseline files. No deletions.
+Manifest excludes itself. SHA-256 over exact delivered / pinned baseline bytes.
+Source changes: UI/help/presentation feedback only; core/P6/storage/native/tree unchanged.
+Test changes: focused suite, WPF fake/control adaptation, new source-result assertion.
+Packaging: restore missing synthetic fixture and permit that fixture in .gitignore.
+Documentation: guide is bundled once, current contracts/status/install and reports.
+
+MODIFIED .gitignore
+  bytes: 817
+  baseline_sha256: 4a8c4d2385319c1e66d0d6d257fc8e4d7e2f301a2087e6e4e9f63c449b981a4e
+  delivered_sha256: de2e8904e3b095e1a1e5615435362575d92b874ddb142e4e3adc4675072b8c50
+NEW MappingAuthoring.extension/lib/suzanoo_mapping/USER_GUIDE.txt
+  bytes: 8078
+  baseline_sha256: -
+  delivered_sha256: 9cabe4de2cbca55605b86fabfbfb3d8e96916c544d08819f4b7bc6620f59e423
+NEW MappingAuthoring.extension/lib/suzanoo_mapping/feedback.py
+  bytes: 3701
+  baseline_sha256: -
+  delivered_sha256: 49ca598eb37831d5cb2f5fc0df13b3f5202d90d893782ea6755fde9326bbba94
+NEW MappingAuthoring.extension/lib/suzanoo_mapping/guidance.py
+  bytes: 3477
+  baseline_sha256: -
+  delivered_sha256: b77a966ec564b5d6a6208981f6bfa75f59d217bb97ab45430239a364bc3ccaf3
+NEW MappingAuthoring.extension/lib/suzanoo_mapping/help.xaml
+  bytes: 1163
+  baseline_sha256: -
+  delivered_sha256: 9583ca23dc1cd4d069dc346611f1ad69c4c31bfe421fc416b9e28d2740758525
+MODIFIED MappingAuthoring.extension/lib/suzanoo_mapping/ui.py
+  bytes: 31979
+  baseline_sha256: 079302c7749183a465da10e66f5c97f0c1446518b7987106e42044f0a8f7ae02
+  delivered_sha256: a2d8a2cbe16ad4fe2a11d7f10a13488fb9b4dd064d0eaf9f3de654e65cdc9844
+MODIFIED MappingAuthoring.extension/lib/suzanoo_mapping/window.xaml
+  bytes: 6279
+  baseline_sha256: a8eee586a24717c3bd53e5b4ec7bbe4b677648483ed93f535b5b70e3608b203a
+  delivered_sha256: 14ebdd1b75a2b932e489f418ee5371b96a69c15ebe99a9a80da9f08c6fb3b640
+MODIFIED README.md
+  bytes: 3299
+  baseline_sha256: d4d47e39c994990b4764116ad5630fdebd602af536715870379bf24e9cc5355e
+  delivered_sha256: 54a29c9d27161b57872805cd43ecf7c58c4d1834a3aed919cfd28ea77aacbc1d
+MODIFIED docs/mapping/CONTRACTS.md
+  bytes: 5815
+  baseline_sha256: 3a221aa85510da0b89ca4ed5d9147057da65c289f3b68095375a20218d40905d
+  delivered_sha256: 9cf20eeebbb46191e39adf545406423cbef86b7e10fd1c004143b922a4bad93a
+MODIFIED docs/mapping/INSTALL_AND_DESKTOP_ACCEPTANCE.txt
+  bytes: 9609
+  baseline_sha256: a11c5f36273740b5a2bb4e7b022a11c579c140c438d86cea76179ab304162927
+  delivered_sha256: c8bb891eb1099ebbf7ec32a9b2f44cfeca70d15a80e8bfc71cca3316db4c128d
+NEW docs/mapping/MAPPER_HELP01_DESKTOP_ACCEPTANCE.txt
+  bytes: 4748
+  baseline_sha256: -
+  delivered_sha256: 1dfc05116f52b51739f747747500697413741d4a78f9bf0301baed5663ff5a37
+NEW docs/mapping/MAPPER_HELP01_IMPLEMENTATION_REPORT.txt
+  bytes: 10480
+  baseline_sha256: -
+  delivered_sha256: 9346974c6290845503a357851c939accb46d69bd904ec357fe49f7fa011fe368
+NEW docs/mapping/MAPPER_USER_WORKFLOW_HELP_UX_INVESTIGATION.txt
+  bytes: 51565
+  baseline_sha256: -
+  delivered_sha256: f418306424d8dac8417858e4567e26f4b18e8fa16b957701c0221db45216bfa9
+MODIFIED docs/mapping/README.md
+  bytes: 2139
+  baseline_sha256: 553f660fcac463e05e8b5fe6982f8ee9d66b57d7eff305b53a0a63c6d3459788
+  delivered_sha256: 145e265040b76b179e4b32db60fad438db2a99a698ae5ecdb15d62ac8c0b1a65
+MODIFIED docs/mapping/STATUS.md
+  bytes: 1748
+  baseline_sha256: 0652e1c4655b747d98222b9919c6d613c5e9649989c02afc39e9c0282f362d96
+  delivered_sha256: 953aeda1578a8f2e7b2b6dcde427180fb6148eaf98e43515165f9526809501eb
+NEW docs/mapping/evidence/HELP01_AUTOMATED_TEST_RESULTS.txt
+  bytes: 21336
+  baseline_sha256: -
+  delivered_sha256: 08e59968bbb261d2f44c3f90713a16f3aca7f256712f60bcfdb25d0ce1dab154
+NEW tests/mapping/fixtures/sample_p6.xml
+  bytes: 2332
+  baseline_sha256: -
+  delivered_sha256: a8972440218cb3c240c526a310e86cc649d6fc9032ab414be667bce78ae1f98c
+NEW tests/mapping/test_help01.py
+  bytes: 22181
+  baseline_sha256: -
+  delivered_sha256: 2a7f1bbe90708a5a4680ff158dacc4df547289edd291dca8ffaff40e9bc5f51d
+MODIFIED tests/mapping/test_revit_boundary.py
+  bytes: 17148
+  baseline_sha256: 96bcddb1135da628b4caf425e30610d902ea7fa4f8ecfc2c89f1e391f23c5416
+  delivered_sha256: f99791509340eaa828a19bb9755722a6d58068cb06900bb8055185b39971a035

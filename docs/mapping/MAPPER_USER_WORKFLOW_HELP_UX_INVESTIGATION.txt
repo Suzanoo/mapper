@@ -1,0 +1,679 @@
+MAPPER — USER WORKFLOW, HELP & ERROR UX INVESTIGATION
+Date: 2026-10-13
+Repository: Suzanoo/mapper
+Accepted baseline: main @ 69c50fa
+Inspection target: accepted baseline plus the delivered UI-01 overlay,
+retained locally in MAPPER_UI01. UI-01 Desktop Acceptance remains pending.
+Task: Investigation and proposal ONLY. No production/test files changed.
+
+1. EXECUTIVE SUMMARY
+
+The tool already supports a coherent mapping workflow, but users must infer
+several essential rules from scattered messages. The main problem is not the
+number of capabilities: it is the lack of an accessible explanation of the
+working file, stored schedule, captured selection, and individual relationships.
+
+Verified findings:
+- Every confirmed relationship edit is saved automatically. Save / Check does
+  not write pending work; it performs the same checks as Validate.
+- Check source XML compares the entire input file's SHA-256 after basic XML
+  inspection. It neither refreshes dates nor identifies changed activities.
+  Even whitespace-only changes produce the same changed-source message.
+- A rejected source comparison leaves the stored snapshot and mappings intact.
+  Existing work can continue, using the OLD schedule data, including OLD dates.
+  Export can still succeed against that snapshot; it does not establish that
+  the schedule is the latest P6 revision.
+- Add uses the last captured native selection, not a live selection connection.
+  Changing Revit selection alone does not change the Add buffer.
+- There is no Help command. Most buttons remain enabled when prerequisites
+  are absent; expected user mistakes are reported through generic failures.
+- All exceptions inside Handler.Execute are printed as tracebacks, shown in a
+  pyRevit warning dialog, and labelled ACTION FAILED in the palette. This
+  includes deliberately unsupported operations and unexpected technical errors.
+- A separate, important risk was reproduced with mocks: a mapping edit can
+  commit successfully and then fail during reconciliation, producing ACTION
+  FAILED although the saved revision has advanced. Do not claim every failure
+  means nothing was saved, and do not encourage blind retry or Undo.
+
+Recommendation: one bounded HELP-01 usability/feedback milestone, before REV-01,
+subject to separate PO authorization. Add one accessible offline Quick Guide,
+short contextual explanations and prerequisite gating; clarify existing labels;
+show persistence outcome accurately; distinguish expected warnings from genuine
+technical failures. Preserve the layout, engine, many-to-many model, file
+formats and deferred schedule-migration boundary. No new framework is needed.
+
+Evidence labels used below:
+[PO] Desktop observations supplied in the authorization; not independently rerun.
+[CODE] Verified by reading implementation; actual functions override labels.
+[EXEC] Executed in CPython using existing Revit/WPF mocks or temporary inputs.
+[INFERENCE] Engineering consequence or risk, not established desktop behavior.
+[PROPOSAL] Future change requiring separate authorization.
+
+[PO] Revit 2026 / pyRevit 6.1: WBS tree displayed 209/209 activities without
+hierarchy warnings; another project displayed 8/8 activities, 3 WBS and 51
+relationships; reopened mappings were visible. Changed dates produced the
+quoted MappingError. These observations are not full UI-01 acceptance.
+This investigation did not qualify that installed engine or inspect its local
+source bytes. References below identify the delivered overlay, not a claim
+that every local PO file is byte-identical. No new Revit Desktop test performed.
+
+Source reference convention: L = repository directory
+  MappingAuthoring.extension/lib/suzanoo_mapping/
+Thus L/ui.py means that exact repository-relative path. Line numbers refer to
+this inspected UI-01 overlay. Function names remain the more durable anchors.
+Read contracts: docs/ENGINEERING.md; docs/mapping/CONTRACTS.md; STATUS.md;
+UI01_IMPLEMENTATION_REPORT.txt; UI01_DESKTOP_ACCEPTANCE.txt;
+MAPPER_MILESTONE_ROADMAP_INVESTIGATION.txt; installation and documentation index.
+
+2. VERIFIED CURRENT WORKFLOWS
+
+A. CREATE NEW MAPPING [CODE]
+
+Preparation: open and save a native host RVT; it must be non-workshared, not a
+family/link document, and currently unmodified. Use an eligible model and a
+writable local working folder. Supported element instances are Walls, Floors,
+Structural Columns and Structural Framing. Types, links, CAD, containers, Parts,
+view-specific objects and nested family instances are excluded. No quantity,
+zone allocation or geometry editing is performed.
+Sources: L/revit_adapter.py current:23–36, extract:47–86; L/core.py CATEGORIES:13.
+
+1. New + Import P6 reads XML, checks its qualified P6 Professional V24.12 profile
+   and 20 MiB limit, then offers project selection. Normalization validates the
+   selected project, WBS/activity references and dates. It shows counts, warnings
+   and checksum for confirmation, then asks for a NEW .mapping.json filename.
+2. A new working ID, logical model key, model binding and embedded normalized
+   schedule are saved at revision 0. There are initially no relationships.
+   It is neither an RVT parameter update nor an import into P6.
+3. If another work file is open, successful loading/creation switches to the
+   new file and releases the prior lock. Picker cancellation/declined binding
+   before attachment leaves the old work active. No existing destination may
+   be overwritten by New. Final attachment/reconciliation caveat: section 7.
+4. Expand WBS and choose an Activity, not a heading. The target detail shows
+   code, name and dates. Headings clear the target. Search preserves ancestor
+   context; hiding the target clears it. Expansion is presentation only.
+5. Select native elements in Revit, then Use current selection. Eligible and
+   excluded counts/details appear. This replaces the temporary capture buffer;
+   it does not yet create relationships or save a revision. Empty capture
+   clears the buffer and reports zero; Add subsequently refuses empty input.
+6. Add to target activity re-resolves captured identities, builds new pairs and
+   asks confirmation. A confirmed change commits a new revision and .bak.
+   Duplicate pairs do not commit; other activities on an element are preserved.
+
+Example: select all eligible first-floor columns yourself in Revit, capture,
+then Add to “งานเทเสาชั้น 1”. This creates one relationship per column to that
+activity. Select another activity, such as formwork, and Add the same captured
+columns: both sets remain. Mapper does not automatically discover “all columns
+on floor 1” from the activity name or infer construction zones from level data.
+
+Expected feedback: active work path and committed revision; schedule/tree
+count; explicit target; captured eligible/excluded counts; then saved revision
+and relationship total. Native selection and capture are distinct concepts.
+Sources: L/ui.py perform:293–336, 343–348, 394–428; refresh:249–261;
+L/core.py new_work:35–44, assign:126–146; L/activity_tree.py build/selected_key.
+
+B. OPEN, CONTINUE AND EDIT [CODE]
+
+Open work reads and validates .mapping.json, obtains the writer lock, checks
+model binding and asks the operator to confirm SAME logical-model lineage.
+Copies can share native IDs; matching file title or IDs alone is insufficient.
+The XML source need not remain at its original location because the snapshot
+is embedded. An exchange JSON is not a working document.
+
+Reopening resolves referenced native elements and shows unresolved counts.
+Deleted identities remain missing; replacement elements are never substituted.
+Review displays one row per relationship, not one row per element. An element
+associated with three activities appears in three rows. Ctrl/Shift selects
+multiple rows. Activity/capture filters combine by intersection; text search
+further narrows them. A checked filter with no target/buffer can make the list
+empty while all saved relationships still exist.
+
+Select in Revit changes native selection only. Reassign changes only selected
+relationships to the chosen Activity, preserving relationship IDs and notes;
+a duplicate-pair collision rejects the whole command. Remove deletes selected
+relationships only, not native elements. Edit note replaces the note on every
+selected row; blank clears it, including multiple different notes. All actual
+confirmed changes auto-save. Remove does not purge unused element records;
+validation/export count referenced elements, not the entire retained registry.
+
+Undo restores one previous committed in-session state as a NEW revision. It is
+not Revit Undo, a stack of arbitrary historical operations, or a persistent
+undo chain. After Undo, its slot clears. After Close/Open or application restart,
+undo and captured selection are gone; saved relationships/notes/history remain.
+
+Save / Check and Validate share the SAME branch. They verify the disk checksum,
+model binding, native resolution and data/date readiness; no new file write or
+revision occurs. Neither command saves the RVT nor refreshes P6.
+
+Close work releases the writer and clears session state. Confirmed edits stay
+saved. Closing the palette has the same lock-release consequence. Closing is
+blocked while a request is pending. There is no “discard unsaved edits” mode.
+Changing work files also loses session-only capture/undo of the previous file.
+
+Recovery reads a valid .mapping.json.bak, confirms lineage, and creates a NEW
+working file with a recovery history event/revision. It does not repair or
+replace the original. .bak contains one preceding committed revision, not a
+complete backup archive; it may not exist before the first edit. Open recovered
+work and inspect before continuing. Copy work/backups for long-term retention
+after Close work; do not manually edit open JSON or delete live lock files.
+
+Overwrite/alter boundary:
+- Add/Reassign/Note/Remove/Undo replace the active working file after confirmation
+  and update its previous-revision backup. These are intentional saved changes.
+- New/Export/Recover refuse an existing output destination.
+- Open/Close/navigation/checks do not intentionally rewrite working data.
+- An external working-file change is rejected by checksum, not silently merged.
+- Cancellation before commit does not save a candidate. A failure AFTER commit
+  cannot truthfully be described as an unchanged file: section 7.
+Sources: L/ui.py attach/confirm_binding/reconcile:263–285; perform:312–392;
+L/core.py remove/reassign/edit_note:149–186; L/storage.py WorkingStore:156–225,
+write_new:144–153, recover_to_new:228–232.
+
+C. P6 SCHEDULE CHANGES [CODE]
+
+Check source XML asks for a candidate XML and runs p6.inspect, then compares
+raw-file SHA-256. It does not normalize that candidate project for migration,
+compare individual fields, or replace the embedded schedule. Results by change
+are detailed in section 4. The current work remains tied to the imported
+snapshot. New + Import is a NEW mapping document, not a refresh workaround that
+carries old relationships into the new schedule.
+
+D. VALIDATE AND EXPORT [CODE]
+
+Validate checks stored structure, format, schedule profile and identity,
+relationship uniqueness/endpoints/notes/history, bound model qualification,
+current disk fingerprint, and native resolution of REFERENCED elements.
+Time readiness examines current StartDate/FinishDate of REFERENCED activities:
+missing dates or mixed timezone awareness produce date issues. Import/stored
+validation also rejects malformed dates and reversed comparable date pairs.
+It does not require every supported element or every schedule activity to be
+mapped. Empty mapping can report Relationship-valid=True, Time-ready=False.
+It does not determine whether an engineering assignment is logically correct.
+
+Validate currently prints unresolved element UID/status and time-ready boolean,
+but omits date_issues details from the user message, although the report object
+contains them. Thus “Time-ready: False” may offer no actionable explanation.
+Export confirmation DOES include date_issues. This is a verified feedback gap.
+
+Export performs fresh reconciliation, requires at least one relationship,
+builds and validates neutral JSON, requests confirmation and a NEW filename,
+rechecks disk state and writes the output. Unresolved/ineligible native elements
+block export; corrupt data, wrong/modified model, disk conflict and file-write
+failures also prevent success. Missing compatible timing does NOT itself block
+relationship exchange: confirmation reports time_ready=false.
+
+Successful export means a validated relationship snapshot was written from the
+stated working revision and model evidence. It includes the schedule snapshot,
+currently resolved referenced element metadata, relationship data and validation
+provenance. Format: suzanoo-mapping-exchange-1-pilot. It excludes RVT geometry,
+IFC crosswalk and working history; workstation RVT paths are removed. The source
+XML basename remains schedule provenance. It is not an editable work file.
+
+Success does NOT guarantee current P6 dates, IFC/renderer object correspondence,
+4D readiness, schedule logic/CPM, mapping completeness, mapping correctness,
+quantity allocation, construction sequence or external consumer compatibility.
+Time-ready means the implemented date checks pass, not “approved 4D simulation”.
+Sources: L/ui.py perform:337–381; L/core.py validate:72–108,
+validation_report:204–226, exchange:229–245, validate_exchange:248–292;
+L/p6.py date_warnings:133–140, validate:143–195.
+
+3. COMPLETE BUTTON AND UI STATE AUDIT
+
+Tables use compact reference IDs. All command references are L/ui.py unless
+specified. Common prerequisite G: active working store, saved/unmodified bound
+host, correct document/path/lineage and unchanged on-disk working checksum
+(perform:337–342). New/Open/Recover require a qualified active host but do not
+require G for the current store. Close bypasses native guards.
+Common failure F: Handler.Execute catches exceptions, prints traceback, writes
+ACTION FAILED, displays warning alert, then re-enables/refreshes (22–39).
+Picker/confirmation cancellation usually returns silently; previous message may
+remain visible. Revit request rejection is message-only (submit:70–83).
+Persistence “none” means no working-data save; opening can create a lock marker.
+
+3A. Command behavior, prerequisites and persistence [CODE]
+
+ID | Button / command | Actual behavior | Preconditions | Data read / modified | Persistence effect
+01 | New + Import P6 | Inspect/normalize chosen project, confirm, create and attach new work | Qualified host; supported XML; new writable path | XML/model evidence → new work; clears capture/undo by switching store | New revision-0 work; never overwrite
+02 | Open work | Lock/read/validate, confirm lineage, attach, resolve | Qualified host; valid unlocked work; lineage confirmation | Saved work + host; resets session buffer/target | No working save; holds lock; closes previous store
+03 | Close work | Detach and clear session | No pending request; works even with no file | Releases lock; clears buffer/target/resolution/undo access | Confirmed edits retained; no write
+04 | Save / Check | Same branch as Validate; disk and native checks | G | Reads work/disk/model; updates resolution cache | None; does NOT save pending data or RVT
+05 | Recover backup | Validate .bak and lineage; recover to new file and attach | Qualified host; readable valid backup; new path | Backup → new revision/history; changes active work | New file only; original untouched
+06 | Check source XML | Inspect selected XML; compare whole-file SHA-256 | G; readable qualified XML | Candidate XML and stored fingerprint | None, even on mismatch
+07 | Validate | Structural/model/resolution/date check | G | Work + native host; resolution cache | None
+08 | Export | Reconcile, block issues/empty map, validate exchange, confirm, write new output | G; nonempty map; all referenced elements resolved; new output path | Saved state + current native metadata → exchange | New exchange only; no working revision
+09 | Use current selection | Capture eligible native selection and exclusion reasons | G; selection may be empty | Replaces temporary capture/exclusion buffer | None
+10 | Add to target activity | Resolve captured IDs; add unique pairs; confirm | G; Activity target; nonempty eligible captured buffer | Adds pairs/metadata; other activities retained | Auto-commit + backup if changed; duplicate no-op
+11 | Select in Revit | Resolve selected relationship endpoints and set native selection | G; selected relationship rows | Native selection + resolution cache; not capture buffer | None; no model transaction
+12 | Reassign rows | Change selected pairs' activity endpoint; reject collision; confirm | G; selected rows; valid target | Selected pairs only, stable IDs/notes | Auto-commit + backup if changed
+13 | Edit note | Prompt one shared note for all selected rows; confirm | G; selected rows; <=2000 characters | Selected notes; empty clears | Auto-commit + backup if changed
+14 | Remove rows | Confirm and remove selected relationship IDs | G; selected rows | Relationships only; retained element registry unchanged | Auto-commit + backup
+15 | Undo last edit | Confirm one in-session prior state; commit restoration | G; undo_state available | Prior relationship state as new revision; then clear undo slot | Auto-commit + backup
+16 | Expand all | Expand all displayed non-activity containers | Tree present; no pending request | Transient tree state | None
+17 | Collapse all | Collapse all displayed non-activity containers | Tree present; no pending request | Transient tree state; explicit target can remain | None
+18 | Activity search | Filter labels/reasons, retain ancestors and matched-WBS descendants | Loaded schedule for results | Tree view; clears hidden target | None
+19 | WBS / Activity selection | Heading clears target; unique Activity sets exact key | Displayed node | Target/detail/review view only | None
+20 | Review search | Filter rows by label/UID text | Open work for results | Review view only | None
+21 | Target activity only | Filter relationships by current target | Meaningful only with target | Review view; combines with other filters | None
+22 | Captured elements only | Filter by captured UIDs, not live native selection | Meaningful only with captured buffer | Review view; combines with other filters | None
+23 | Relationship row selection | Ctrl/Shift chooses independent relationship IDs | Visible rows | Temporary edit/selection scope | None
+24 | Palette window close | Refuse while pending; else close store/dispose event | No pending request | Release lock and session state | Confirmed edits retained
+25 | Ribbon Mapping command | Launch palette or activate existing instance | Valid Revit command context | Window/event lifetime | None
+
+3B. Feedback, ambiguities and recommended Help [CODE / PROPOSAL]
+
+ID | Current success feedback | Current failure feedback | Risk / ambiguity | Recommended short Help text
+01 | Opened path, relationships/unresolved; summary/tree | F on profile/parse/path/model error; cancel silent | “Import” may sound like schedule replacement | Create a NEW mapping file from one P6 project. It will not refresh existing work.
+02 | Opened path/counts; already-open message | F on format/lock/binding; declined lineage silent | Copies share IDs; exchange mistaken for work | Continue a .mapping.json with the same logical model. Original XML is not needed.
+03 | Closed; confirmed edits already saved | Pending close waits; repeated close still says closed | User expects discard/save prompt | Close this work. Saved edits remain; captured selection and session Undo are cleared.
+04 | Saved revision verified; counts/readiness | F | Label implies a write; duplicates Validate | Check already-saved work and model links. Edits auto-save; this does not save Revit.
+05 | Opened recovered path/counts | F; picker/lineage cancellation silent | Recovery may regress to older revision, not repair latest | Open the previous committed backup as a NEW work file. Inspect its revision before continuing.
+06 | Checksum matches; no import/change | F on differing bytes or inspection failure | “Check” mistaken for refresh; raw diff overstates semantic change | Compare XML bytes with the imported source. Never updates dates or relationships.
+07 | Same text as Save / Check | F for malformed data; native issues reported inline | Date issue details omitted; “valid” mistaken for complete/correct | Check saved relationships and native identities. Review each issue; this does not check latest P6 data.
+08 | Validated exchange path and origin revision | Native issues inline EXPORT BLOCKED; empty/write error F; cancel silent | Different failure channels; success mistaken for viewer readiness | Write neutral relationship JSON to a new file. No geometry, IFC matching or schedule refresh.
+09 | Eligible/excluded count and detailed list | F for guards; individual extraction errors become exclusions | Live selection vs buffer; zero capture replaces old buffer | Copy the current Revit selection into Mapper. Repeat after changing your native selection.
+10 | Saved revision/count or no-change message | F for missing target/buffer/stale IDs | User expects replacement or uses stale buffer | Add captured elements to the selected Activity; other activities remain. Duplicate pairs are ignored.
+11 | Distinct selected count and unresolved count | F if no rows; partial native resolution allowed | Does not zoom/isolate; unresolved-only can clear native selection | Select resolved elements for these rows in Revit. This does not change Mapper's captured buffer.
+12 | Saved revision/count or no changes | F; collision message already actionable | Reassign vs add; several source rows can collide | Move only selected relationships to the target Activity. Add instead to retain the old activity too.
+13 | Saved revision/count or no changes | F on invalid length/selection; cancel silent | Multiple notes replaced with one, blank clears | Set one note on selected relationships; blank clears all their notes.
+14 | Saved revision/count | F; confirmation cancel silent | “Remove” interpreted as deleting elements | Delete only selected relationships. Native elements and their other mappings remain.
+15 | Saved revision/count | F if no undo slot; cancel silent | Not multi-step/global/Revit Undo; lost on reopen | Undo the last committed Mapping edit in this session. Restoration is saved as a new revision.
+16 | Visible branches expand | No normal business error handling here | Large trees may be slow | Expand displayed WBS branches; mapping data stays unchanged.
+17 | Visible branches collapse | Same as 16 | Hidden selected target can still be active | Collapse branches. Check target details before Add; collapse alone does not clear it.
+18 | Filtered tree/count and details | No dedicated error/cancel feedback | Search hides target; P6 source order not custom P6 sorting | Find an Activity or WBS. Clear search to return; hidden Activity selection is cleared.
+19 | Target code/name/dates or select-target instruction | Invalid duplicate key cannot supply target | WBS is not a batch of activities | Choose one Activity for Add/Reassign. A WBS heading is navigation only.
+20 | Narrowed rows | No-match simply empty | Mapping appears lost; no visible result count | Filter visible relationships by activity, element, category, level, status or note. Clear to see more.
+21 | Narrowed rows | Empty without target | Empty view mistaken for lost data | Show only the target Activity's relationships. Select an Activity first.
+22 | Narrowed rows | Empty without capture | Live/native selection not reflected | Show relationships for the last captured elements; use Capture to change this set.
+23 | Highlighted rows | None until an action rejects no selection | One element may have many independently editable rows | Each row is one element–activity relationship. Ctrl/Shift selects multiple rows.
+24 | Window disappears | Wait-for-request message | Session undo/capture lost; no discard semantics | Close the palette after the operation finishes. Confirmed edits are already saved.
+25 | Existing palette activated/new palette shown | Launch exception can escape to pyRevit | No launch Help/onboarding; old MS-1 wording | Open Mapper to create or continue external mapping work.
+
+Command anchors: 01–15 L/ui.py on_*:85–99, perform:287–431;
+16–19 fill_activities/on_activity_changed/set_tree_expansion:127–202;
+20–23 fill_relationships:217–247; 24 closing/closed:101–112;
+25 launch:434–448 and
+MappingAuthoring.extension/Mapping.tab/Authoring.panel/Mapping.pushbutton/script.py.
+All visible buttons/controls audited against L/window.xaml:16–66.
+Summary, ActivityDetails, CaptureSummary, TreeStatus and Messages are read-only
+feedback surfaces. No Help, error-details command or persistent notification
+history exists. Confirm Yes/No, pickers, project chooser and note dialog are
+substeps of the parent commands, not additional persistence operations.
+
+3C. UI STATES [CODE / PROPOSAL]
+
+State | Current behavior | Recommended minimum behavior
+No work open | Buttons mostly still enabled; protected operations raise F | Enable New/Open/Recover/Help; disable work-dependent commands with nearby explanation
+Work open | Summary path/revision; most actions enabled | Show auto-save status and stored-snapshot basis persistently
+No Activity target | Add/Reassign enabled but reject; target-only filter may hide everything | Disable Add/Reassign and target filter; say “Select an Activity, not WBS”
+No captured elements | Add rejects; captured filter can hide everything | Disable Add/capture-only filter; say “Select in Revit, then Capture”
+Relationships selected | Enables scope in practice, but controls are not state-gated | Enable Select/Note/Remove; Reassign also needs Activity; display selected pair count
+No rows selected | Editing buttons reject through F | Disable row actions; keep explanation discoverable
+Request pending | Entire Workspace disabled; close prevented | Retain guard; show operation-in-progress; no duplicate submission
+P6 mismatch | Warning dialog + ACTION FAILED; no retained mismatch state | Show non-destructive comparison result; old-snapshot reminder; allow continued authoring
+Validation issues | Inline counts/status; date details omitted | Show affected Activity/element, reason and next action; avoid green “all valid” framing
+Export complete | Path and origin revision in replaceable message | Keep concise success with path/revision and timing/geometry limitation
+Backup/recoverable error | Backup available by file convention; no dedicated recovery state | Explain last known saved revision and recover-to-new route; never auto-restore
+Empty filtered review | Blank list; saved total only in summary | “0 visible of N relationships; clear filters”; not “no mappings”
+RVT switched/modified/Save As | G rejects next guarded action | Actionable message: return/save/reopen to confirm lineage; don't guess binding
+Unexpected post-commit failure | Generic failure even if saved | Explicit saved/not-saved/unknown outcome; verify before retry
+
+Do not poll arbitrary Revit API from WPF to enable buttons. UI gating can use
+known session selections/store state; current document safety must still be
+checked inside the existing ExternalEvent. Gating supplements, never replaces,
+command-time validation. Help should remain accessible without a working file.
+Filters currently persist visually across detach/attach; this can hide new
+work rows. Clarify active filters and offer one “Clear review filters” action,
+or reset filters explicitly on work switch if separately approved.
+
+4. P6 CHANGED-SOURCE BEHAVIOR AND ERROR ANALYSIS
+
+4.1 Exact path [CODE]
+on_check_source → submit('source') queues action, target and row IDs, disables
+Workspace, raises ExternalEvent → Handler.Execute → perform → G → picker →
+p6.inspect → compare source.sha256 → MappingError on inequality.
+MappingError is a ValueError subclass (L/p6.py:21–22). It is raised deliberately
+at L/ui.py:361–362 to refuse replacing the source snapshot. There is no update
+operation behind this button and no migration service being called.
+
+Handler.Execute catches it via broad except Exception (L/ui.py:27–30), prints
+traceback.format_exc(), writes ACTION FAILED to Messages and explicitly calls
+pyrevit.forms.alert(...warn_icon=True). Thus the warning dialog is requested
+by Mapper; this path is not an uncaught Revit crash. Finally it clears pending,
+re-enables Workspace and refreshes. An error while submitting ExternalEvent is
+handled separately in submit and currently only writes the message.
+
+4.2 What the comparison means [CODE]
+L/p6.py inspect:78–100 hashes raw bytes of the entire XML. Inspection checks
+size, declarations, parseability, namespace and project identities; it does
+not validate all candidate activities/dates/WBS. It is not semantic equality.
+The comparison does not select a project or diff fields in the candidate file.
+A change elsewhere in a multi-project export, reformatting, BOM or whitespace
+can cause mismatch even if this project's relevant schedule is unchanged.
+The filename/path alone does not determine a match: identical bytes under
+another filename match. “Different file” is more accurate than asserting that
+particular activities changed. Neither a match nor a mismatch proves business
+revision lineage or that the user chose the intended current schedule.
+
+Change | Current result | Preserved / not done | Classification
+Identical qualified bytes | Match message | No import; no edits | Supported comparison
+Activity date change | Different checksum | Stored dates/pairs unchanged; no date diff | Detected, refresh intentionally unsupported
+Activity name change | Different checksum | Stored label/pairs unchanged; no rename match | Same
+Activity added/deleted | Different checksum | Existing snapshot retains old activities; no migration/removal | Same
+Activity Id renamed | Different checksum | No automatic endpoint reassignment | Same
+WBS parent/name/order changed | Different checksum | Stored tree unchanged; no hierarchy migration | Same
+Whitespace/other-project change | Different checksum | No semantic assessment | Supported byte detection; wording ambiguity
+Malformed/wrong-profile/oversized XML | Inspection error before comparison | Work retained; cannot conclude comparison result | Input failure/unsupported profile
+Missing/unreadable file | Read failure | No comparison outcome | Recoverable access failure
+
+Snapshot key is p6:<whole-file hash>:<Project ObjectId>; Activity key appends
+:activity:<ObjectId> (L/p6.py normalize:103–130, validate:149–183).
+Simply replacing the source checksum/dates in JSON is not supported migration.
+L/core.py revision:189–201 explicitly refuses schedule substitution. Importing
+a changed XML as New creates separate work, not continuity for previous pairs.
+REV-01 remains an existing roadmap proposal requiring separate authorization.
+
+4.3 State and recovery [CODE / EXEC]
+The source branch never calls commit, attach, revision or write_new. No stored
+schedule, pair, working revision or undo state changes on the mismatch path.
+The palette may rebuild views in finally; this is not a persistence update.
+No mismatch flag is stored. Later operations can replace the warning message;
+reopen returns to the embedded old snapshot without requiring the source XML.
+For this particular mismatch, no backup recovery is needed. Continue mapping
+against the stored snapshot, compare the original XML if intended, or stop if
+using the updated dates is essential. Never tell the user to remap as the
+routine remedy, edit JSON, or assume Export now includes the changed dates.
+
+4.4 Targeted execution, separate from Desktop [EXEC]
+Executed unchanged existing tests:
+  python3 -B -m unittest discover -s MAPPER_UI01/tests/mapping -p test_revit_boundary.py -k source -v
+Result: 2 tests passed, exit 0 (changed-source rejection and picker cancellation).
+A CPython datetime.utcnow deprecation warning was emitted; this is not evidence
+of a Revit/pyRevit failure. No unrelated MS-0/MS-1 campaign rerun.
+
+Additional temporary in-memory/temporary-directory probes reused existing
+UIFlowTests mocks, without editing production or tests:
+- Seven candidate XML variations: date, name, added Activity, deleted Activity,
+  renamed Activity Id, WBS name, trailing whitespace. All seven yielded the
+  source-changed MappingError; working bytes, state and undo were equal before/
+  after. The added-activity candidate deliberately duplicated a row: rejection
+  here demonstrates checksum behavior, NOT successful normalized import.
+- Submitted source through Handler.Execute: warn_icon alert and ACTION FAILED
+  occurred, pending cleared, Workspace re-enabled, working bytes unchanged.
+  Subsequent Validate completed using the existing work.
+- Injected reconciliation failure after a confirmed Add: revision advanced and
+  bytes changed, yet Handler emitted ACTION FAILED. Reproduced only with mocks;
+  establishes the control-flow ambiguity, not a PO-observed disk failure.
+These probes are investigation evidence, not new committed regression tests.
+Original PO XML/work-file pairs were not fully byte-compared in this task;
+no claim is made that their exact contents are identical before/after. The
+preservation conclusion is supported by code and the controlled probes above.
+
+5. PROPOSED USER WORKFLOWS [PROPOSAL]
+
+Use four destinations in Help, matching user intent rather than source modules:
+
+“เริ่ม Mapping ใหม่ / Create mapping”
+Prepare saved host + supported P6 XML + new local work path → New mapping →
+choose project → check schedule counts → choose Activity → select in Revit →
+Capture → Add → inspect saved pair count. Example: all first-floor columns to
+one pour activity; same columns may also belong to formwork/rebar activities.
+Expected end state: saved work path/revision and visible relationships.
+
+“เปิดงานเดิมและแก้ไข / Continue work”
+Open .mapping.json → confirm same logical model → review any unresolved items →
+choose Activity/capture if adding → select individual rows if editing → confirm
+scope → auto-save. Close when done. Explain Undo's one-session/one-step limit
+and backup recovery as a separate exceptional route, not ordinary reopening.
+Expected end state: reopened saved relationships with no dependency on XML path.
+
+“เมื่อแผน P6 เปลี่ยน / P6 file changed”
+Explain immediately: current version does not update imported schedules.
+Compare source only confirms equal/different bytes. On mismatch, continue with
+the embedded schedule only if that is intended; dates remain from import.
+Updated-plan mapping requires separately authorized revision support. New work
+is available as a separate independent job, not a migration of existing work.
+Expected end state: user knows precisely which schedule is being used.
+
+“ตรวจและส่งออก / Validate and export”
+Validate → read issues, including date reasons → resolve model/context problems
+or intentionally review selected relationships → Export to a new name.
+Do not advise deleting mappings merely to make validation green. A missing
+element might require opening the correct model or investigating deletion.
+Expected end state: output path, source work revision, referenced counts and
+clear relationship-valid/time-ready/geometry-not-evaluated distinctions.
+
+6. HELP / QUICK GUIDE / MANUAL PROPOSAL [PROPOSAL]
+
+Choose a small offline, read-only Help window using existing pyRevit/WPF
+capabilities. One visible “Help / Quick Guide” entry, available before Open.
+No wizard, new browser dependency, automatic onboarding modal, external service,
+knowledge-base framework or broad visual redesign. Opening/closing Help must
+not capture, save, change target or raise a model-modifying operation.
+
+Text sketch: opening the Help entry shows
+  Mapper — Quick Guide
+  Choose: Create mapping / Continue & edit / P6 changed / Validate & export
+  Selected topic: Create mapping
+  Before starting: save host RVT; prepare P6 XML; choose local work folder.
+  1. New mapping → choose P6 project and NEW .mapping.json.
+  2. Select Activity → select elements in Revit → Capture selection.
+  3. Add captured elements → confirm → review saved relationships.
+  Remember: each confirmed edit auto-saves. Extra activities keep existing pairs.
+  Files & recovery | Button reference | Close Help
+This is a content/navigation sketch only, not implemented UI.
+
+Keep permanent in-palette guidance short:
+  Work: Project.mapping.json | Saved revision 8 | Edits auto-save
+  Schedule: imported snapshot; source comparison does not update dates
+  Target: A1000 — งานเทเสาชั้น 1 | Captured: 12 | Selected relationships: 2
+Examples are proposed content, not facts about the PO's specific file.
+Display “0 visible of 51 relationships — clear filters” when appropriate.
+A Help link beside the snapshot sentence should open the P6 topic directly.
+
+Minimal label choices, retaining command behavior:
+- New + Import P6 → New mapping… (Help explains import/create)
+- Use current selection → Capture Revit selection
+- Add to target activity → Add captured elements to Activity
+- Reassign rows → Change Activity for selected relationships
+- Remove rows → Remove selected relationships
+- Check source XML → Compare source XML… (no update)
+- Save / Check → Check saved work (auto-save)
+Keep Validate for familiar workflow; explain the two currently share the same
+checks. Do not remove either command in this minimal scope. Consolidation can
+be reconsidered after usage feedback, rather than combining it with a redesign.
+Labels may wrap and need a desktop layout check; tooltip text should also be
+accessible when a command is disabled, via nearby explanation if necessary.
+
+One short manual, proposed docs/mapping/USER_GUIDE.md, should be the canonical
+user-facing content: four workflows, file roles, short command reference and
+common recovery messages. Bundle the same content for offline Help; prefer a
+single source with a simple packaging step/check to avoid divergent copies.
+Do not assume a Markdown viewer exists; plain rendered text is sufficient.
+Keep engineering contracts and historical acceptance reports separate. Replace
+only duplicated usage material in INSTALL_AND_DESKTOP_ACCEPTANCE with links
+when implementation is authorized; retain installation and acceptance evidence.
+Do not create four manuals or require users to read engineering reports.
+
+Language recommendation: Thai explanations with exact English command names
+alongside, preserving English/Thai schedule names. This is a bounded Help copy
+choice, not authorization for application-wide localization infrastructure.
+English-first with Thai examples remains a PO alternative.
+
+7. ERROR UX PROPOSAL [PROPOSAL, unless labelled]
+
+Five categories, one consistent message structure: action/result → saved-state
+outcome → reason → next step → optional technical details.
+
+Category | Example | Presentation / next action
+Informational status | Added N pairs; duplicate no-op; comparison matches; canceled | Inline status; no warning dialog; state exact result/revision
+User action required | No target, no capture, wrong active RVT, save RVT first | Prevent obvious invalid actions; inline instruction; retain command-time guard
+Unsupported operation | Source bytes differ; newer schedule cannot be applied; unsupported XML profile | One clear warning/result, explain preserved snapshot and boundary; no expected-error traceback presented as a crash
+Recoverable failure | File inaccessible, writer lock, disk conflict, save failure before commit | Actionable warning; explain last known saved state and safe retry/reopen/recovery; no automatic overwrite
+Unexpected technical failure | API exception, view refresh crash, unknown write outcome | Technical error with action/context and details; state whether commit occurred or outcome unknown; do not promise rollback
+
+Changed-source user message, proposed exact Thai wording:
+Title: ไฟล์ P6 ที่เลือกแตกต่างจากไฟล์ที่นำเข้า
+Body: ตรวจพบว่าเนื้อหาไฟล์ XML ไม่ตรงกับต้นฉบับที่ใช้สร้างงานนี้
+      Mapper ยังไม่ได้อัปเดตตารางงาน และไม่ได้เปลี่ยน Mapping ที่บันทึกไว้
+      คุณทำงานต่อได้โดยใช้ตารางงานและวันที่เดิมที่เก็บอยู่ในไฟล์ Mapping
+      เวอร์ชันนี้ยังไม่รองรับการนำ schedule revision ใหม่มาใช้กับ Mapping เดิม
+Next action: ปิดข้อความเพื่อทำงานต่อกับแผนเดิม หรือเปิด Help “เมื่อแผน P6 เปลี่ยน”
+Details: show stored/candidate source filename and hash only on request.
+Avoid saying which activities changed: this comparison does not know.
+Do not offer an Update/Refresh button that has no supported implementation.
+This is a completed comparison with a DIFFERENT result; an update was never
+performed. Do not label it “schedule updated successfully”.
+
+Expected MappingError cases should receive specific user-safe messages without
+printing a traceback as the main response. MappingError alone is not enough to
+classify everything: it also covers corrupt files and lock/identity issues.
+Prefer a small presentation-boundary error classification with stable codes or
+explicit operation outcomes, without persisting new fields or matching brittle
+English substrings. Preserve technical diagnostics for unexpected failures.
+One modal at most for a blocking/decision-worthy event; the palette retains a
+short corresponding summary. Do not stack multiple dialogs for the same issue.
+Cancellation should say “Canceled; no change from this operation”, avoiding a
+stale success/error message being mistaken for the latest action.
+
+Post-commit distinction [CODE / EXEC]:
+L/ui.py:428 commits, then :429 reconciles. If reconciliation raises, Handler's
+same broad catch reports failure. L/storage.py:196–214 adopts the new state
+following file replacement. Refresh has its own catch (:35–39), but this does
+not classify failures from perform's post-commit reconciliation. Proposed text:
+“Mapping saved as revision 9. Model recheck failed. Review details and reopen
+or validate before making another edit.” Do not automatically retry the edit.
+If commit status is unknown, say “Save outcome could not be confirmed. Preserve
+the file and verify/reopen before retrying”; never assert nothing was changed.
+
+New/Open/Recover also attach the new store before reconcile (:332–335). A
+post-attach failure can leave the NEW store active and previous store closed.
+New/Recover may already have created the destination file. This is a static
+control-flow risk, not a reproduced PO failure. Say which file is now active;
+do not promise “previous work still open” for every failure. Cancellation and
+load/lineage failure before attach are a different, preserved-state case.
+
+Native extraction catches broad exceptions and labels them excluded/ineligible
+(L/revit_adapter.py:95–96,109–110). That can conflate unsupported categories with
+unexpected API errors. Keep per-element reasons visible; technical details for
+unexpected extraction failures should be accessible. Do not silently describe
+all failures as ordinary unsupported selections. Fixing any newly established
+adapter defect would require an explicitly scoped authorization; this report
+proposes feedback clarity, not expanding qualified categories.
+
+File safety limits: external checksum conflicts should instruct close/reopen
+for review, not overwrite; active writer lock should instruct closing the other
+session, not deleting the marker; corrupt work should point to recover-to-new
+if a valid backup exists. A plain warning is insufficient if no next step or
+saved-state outcome is known. Storage fault semantics must remain unchanged.
+
+8. RECOMMENDED MINIMAL IMPLEMENTATION SCOPE [PROPOSAL ONLY]
+
+Proposed milestone HELP-01 — Guided workflows and truthful operation feedback.
+One coherent delivery, with three closely related components:
+1. Offline Help/Quick Guide and one canonical short user guide; four workflows,
+   command/file explanations and local recovery guidance.
+2. Clarified labels/tooltips, small logical button grouping (Work / Mapping /
+   Check & Export), known-state command gating, visible target/capture/filter
+   counts and snapshot/auto-save reminders. Preserve the WBS tree and layout.
+3. Consistent error/result presentation, expected-warning handling, detailed
+   validation reasons and accurate pre-/post-commit or post-attach outcomes.
+
+Exclusions: schedule migration/REV-01, persistent schedule mismatch flag, new
+schema/history contract, identity redesign, linked support, MSP, IFC matching,
+renderer, workflow wizard, styling redesign, settings/localization framework,
+new storage/recovery algorithm or API category qualification.
+
+User-visible completion: an engineer can create, continue, edit and export a
+mapping without reading source or contacting the development team; a changed
+XML warning explains the old schedule clearly; real failures identify whether
+work was saved and what to do next. No false success/rollback claims.
+
+Acceptance proposed for future implementation:
+- Help opens offline with no work file and does not change any session/work data.
+- A first-time user follows Create; a returning user opens existing work without
+  re-import; both can explain what .mapping.json and .exchange.json are for.
+- Add/row actions require the appropriate target/buffer/selection; command-time
+  guards still reject invalid context, including after state changes.
+- Same element → multiple Activities survives all existing edit/reopen/export
+  behavior. Filters never imply saved mappings were removed.
+- Equal/different/canceled/unreadable source outcomes are distinct; all preserve
+  work. No date/name/WBS update is implied or applied.
+- Validate exposes native and date reasons; empty map and incomplete timing are
+  explained consistently with the existing export rules.
+- Injected pre-commit save failure, post-commit reconcile failure and post-attach
+  failure produce truthful outcomes; neither silent failure nor blind retry.
+- One warning event does not create redundant modal dialogs; unexpected failures
+  retain useful technical detail. English/Thai content displays correctly.
+- Run focused tests plus relevant existing regressions, then short PO desktop
+  walkthrough of guidance/message/layout. Do not repeat MS-0 IFC/deletion proof.
+Do not start this milestone until PO separately authorizes implementation.
+
+9. RISKS, COMPATIBILITY AND REGRESSION CONSIDERATIONS
+
+No engine or persistence/exchange contract change is needed for the recommended
+Help/feedback scope. Preserve suzanoo-mapping-work-1 and
+suzanoo-mapping-exchange-1-pilot, original Activity keys, independent pairs,
+no-op behavior, native identity guards and no-model-write rule.
+
+Contract tension to report explicitly: docs/mapping/CONTRACTS.md says failed
+writes must not adopt candidates. That is about failures before the commit
+boundary, not a guarantee that all subsequent UI/API failures roll back a
+successful save. Current generic error handling hides that distinction.
+Refine user feedback and documentation; do not change transaction semantics or
+claim rollback. Likewise schedule migration remains prohibited; explaining a
+rejection does not authorize implementing the absent feature.
+
+The engineering delivery convention normally requests changed-file ZIPs. This
+specific authorization explicitly requests investigation report only, so no
+implementation ZIP is supplied. Historical evidence/acceptance remains intact.
+The proposed USER_GUIDE consolidation is not performed in this task.
+
+Known regression coverage reviewed, not all rerun:
+- tests/mapping/test_revit_boundary.py UIFlowTests:
+  test_changed_source_detected_without_reimport;
+  test_new_open_recover_source_export_picker_cancel_keeps_current_work;
+  test_invalid_open_and_failed_commit_preserve_previous_work;
+  test_pending_request_disabled_and_document_switch_is_rejected;
+  test_full_ui_action_loop_many_to_many_resume_export.
+- tests/mapping/test_mapping.py: core many-to-many/idempotence/collision;
+  test_failed_replace_preserves_memory_and_disk_reopen;
+  test_external_change_refuses_overwrite;
+  test_backup_recovery_to_new_never_overwrites_original;
+  test_missing_dates_allow_mapping_but_not_time_ready;
+  test_read_only_source_not_needed_for_resume.
+- tests/mapping/test_activity_tree.py: target identity, hierarchy/search and
+  navigation-without-writes coverage.
+Existing preservation tests do not establish every post-commit or post-attach
+failure scenario. Future HELP-01 tests should cover these distinctions directly.
+
+Documentation/Help can drift from labels or error paths. Prefer one bundled
+content source, a simple command coverage check and UTF-8 reads on Windows.
+Test real WPF availability of disabled-control guidance and window ownership;
+mocks do not prove actual dialog focus, font rendering, event routing or sizing.
+Work does not certify pyRevit 6.1 merely from its version label. Preserve the
+accepted installation and capture actual engine/version in desktop results.
+
+Large tree performance, multi-writer/network storage and newer P6 profiles are
+not qualified by this investigation. Do not add claims of coverage. Files in a
+sync folder may have concurrency risks; the accepted local-writer restriction
+still applies. Avoid showing sensitive full paths/hashes in ordinary prompts
+where short names suffice; diagnostic details may include them when necessary.
+
+Investigation completion: only this UTF-8 report is a new deliverable. Existing
+production code/tests were read, not modified. Temporary probe files were
+created outside the repository and removed by the fixture cleanup. No Git
+operations, model modification, new milestone or migration was performed.
+
+10. PRODUCT OWNER DECISIONS REQUIRED
+
+1. Approve or revise the proposed bounded HELP-01 scope: offline Quick Guide,
+   command/state clarity and truthful error outcomes, before REV-01. Approval
+   of this report alone should not be confused with implementation authorization.
+2. Choose Help copy language: recommend Thai explanations with exact English
+   button names; alternative English-first with Thai examples. No full-app
+   language-switching framework is proposed.
+3. Accept or revise the source-comparison wording and continue-with-old-snapshot
+   behavior described in section 7. Keep migration explicitly unsupported.
+
+UI-01 Desktop Acceptance remains its separate existing gate. These observations
+must not silently close it. Coordinator records PO decisions and, if approved,
+issues a separate implementation brief. Work stops after this report.

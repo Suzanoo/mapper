@@ -1,14 +1,16 @@
-MS-1 — INSTALLATION AND DESKTOP ACCEPTANCE
+MAPPER — INSTALLATION AND HISTORICAL MS-1 ACCEPTANCE
 Target: Revit 2026.1 / existing pyRevit IronPython 2.7 environment from MS-0
-Current status: MS-1 ACCEPTED by PO; UI-01 Desktop Acceptance PENDING.
-See STATUS.md and UI01_DESKTOP_ACCEPTANCE.txt. Gates A-E below are the
-retained full MS-1 procedure, not a request to repeat the accepted campaign.
+Current status: MS-0/MS-1/UI-01 ACCEPTED. UI-01 all five gates PASS at main 9f1cc16.
+HELP-01 requires its own Desktop Acceptance. See MAPPER_HELP01_DESKTOP_ACCEPTANCE.txt.
+Gates A-E below are historical MS-1 steps, not a request to repeat that campaign.
 
 ติดตั้ง
-1. ใช้ repository baseline 69c50fa และ overlay UI-01 changed-file ZIP
+1. ใช้ repository baseline 9f1cc16 และ overlay HELP-01 changed-file ZIP
    ZIP เป็นไฟล์ที่เปลี่ยนเท่านั้น ต้องเก็บไฟล์ baseline ที่เหลือไว้ครบ
    ไม่ต้องทับ MyTools.extension และไม่ต้องทำ Git เพื่อทดลอง
-2. Copy MappingAuthoring.extension ทั้งโฟลเดอร์ไปที่:
+2. Close the palette before replacement. Copy the resulting COMPLETE extension,
+   including help.xaml, USER_GUIDE.txt, guidance.py and feedback.py.
+   Copy MappingAuthoring.extension ทั้งโฟลเดอร์ไปที่:
    %APPDATA%\pyRevit\Extensions\MappingAuthoring.extension
    หรือใช้ custom extension directory เดิมขององค์กร
    อย่าติดตั้ง extension นี้ซ้ำสองตำแหน่ง
@@ -21,50 +23,13 @@ retained full MS-1 procedure, not a request to repeat the accepted campaign.
    หาก Revit แจ้งว่า model modified ให้ Save RVT แล้วค่อยกดคำสั่ง Mapping
    เครื่องมือนี้ไม่ Save RVT ไม่เขียน parameter และไม่แก้ geometry ให้เอง
 
-วิธีใช้
-- New + Import P6: เลือก P6 Professional V24.12 XML แล้วเลือก project
-  ตรวจจำนวน activities/WBS/warnings และสร้าง Project.mapping.json ชื่อใหม่
-  ใช้ XML จริงเดิม หรือ tests/mapping/fixtures/sample_p6.xml (synthetic)
-  fixture สาธารณะมี 3 activities / 4 WBS; XML โครงการจริงไม่ได้แนบใน repo
-- Open work: เปิด .mapping.json เดิม ไม่ใช่ .exchange.json หรือ capture.json
-  ต้องยืนยันว่าเป็น logical model เดิม แม้ชื่อไฟล์/ProjectInformation ID ตรงกัน
-  หากเป็นคนละ project/fork ให้ New ไม่ยืนยันว่าเป็น lineage เดิม
-- ขยาย WBS Tree ฝั่งซ้าย หรือค้นด้วย code/name/WBS แล้วคลิก Activity เป้าหมาย
-  WBS เป็นหัวข้อสำหรับนำทาง ไม่ใช่ Activity; คลิก WBS จะล้าง target
-- กลับไปเลือก elements ใน Revit โดยไม่ต้องปิดหน้าต่าง Mapping
-  กด Use current selection ตรวจ eligible/excluded ที่ช่องข้อความด้านล่าง
-  รองรับ Walls, Floors, Structural Columns, Structural Framing
-  category อื่น, links, containers, Parts, nested families ถูกแจ้ง excluded
-- กด Add to target activity ตรวจเป้าหมายและจำนวน NEW relationships แล้วยืนยัน
-  เป็น ADD ไม่ใช่ REPLACE: element เดิมผูกหลาย activities ได้
-  กดซ้ำคู่เดิมไม่เพิ่ม duplicate และไม่เพิ่ม revision
-  Selection ที่ใช้คือ captured buffer ล่าสุด ไม่ใช่การเปลี่ยน native selection
-  หลัง Capture โดยอัตโนมัติ; หากต้องการชุดใหม่ให้ Use current selection อีกครั้ง
-- ฝั่งขวาเป็นหนึ่งแถวต่อหนึ่งความสัมพันธ์ ใช้ Ctrl/Shift เลือกหลายแถว
-  ค้นได้ด้วย activity, ElementId, UniqueId, category, level, status หรือ note
-  Target activity only ใช้ review กิจกรรมหนึ่ง -> elements
-  Captured elements only ใช้ review elements ที่เลือก -> ทุก activities
-  Unknown level ไม่ใช่การเดาระดับหรือพื้นที่ก่อสร้าง
-- Select in Revit เลือก native elements จากแถวที่เลือก โดยไม่แก้โมเดล
-- Reassign rows เปลี่ยน activity เฉพาะคู่ที่เลือกไปยัง target ฝั่งซ้าย
-  ถ้าจะเกิดคู่ element/activity ซ้ำ ระบบปฏิเสธทั้งคำสั่ง ไม่รวมคู่ให้เอง
-  ถ้าต้องการให้เหลือคู่ปลายทางที่มีอยู่แล้ว ให้ Remove เฉพาะคู่เก่าที่ไม่ต้องการ
-- Edit note แก้ข้อความของคู่ที่เลือก; ค่าว่างล้างข้อความ; limit 2000 characters
-- Remove rows ลบเฉพาะความสัมพันธ์ ไม่ลบ element และไม่ลบกิจกรรมอื่นของมัน
-  หากต้องเปลี่ยน element endpoint ให้ Add คู่ใหม่และ Remove คู่เก่าอย่างชัดเจน
-- ทุก edit ที่ยืนยันจะ auto-save เป็น revision ใหม่ พร้อม .mapping.json.bak
-  Undo last edit ย้อน batch ล่าสุดใน session โดยสร้าง revision ใหม่
-  เมื่อปิด/เปิดงานใหม่ undo memory ไม่อยู่ แต่ผล undo ที่บันทึกแล้วอยู่
-- Save / Check ยืนยันไฟล์บน disk และตรวจ native identities ไม่มี unsaved queue
-  Close work ปิดไฟล์และปล่อย writer lock; ปิด palette ก็ทำเช่นเดียวกัน
-- Validate แสดง unresolved elements/date readiness
-  ชิ้นที่ลบแล้วเก็บสถานะ missing ไม่โยกไปชิ้นทดแทน
-- Export สร้างชื่อใหม่ เช่น Mapping-r4.exchange.json จาก saved revision
-  unresolved elements จะ block export; ข้อมูล mapping เดิมยังอยู่ครบ
-  วันที่ไม่ครบอนุญาต relationship export พร้อม time_ready=false ไม่แต่งวันที่
-  Export ไม่ใช่ไฟล์สำหรับกลับมาแก้ไข และไม่มี geometry/renderer/IFC crosswalk
-- Check source XML เทียบ hash: XML ที่เปลี่ยนถูกปฏิเสธการแทน snapshot
-  ไม่มี schedule migration; การเปิดงานต่อไม่ต้องมี XML ต้นทางอยู่ที่ path เดิม
+CURRENT USER GUIDE — HELP-01
+Use Help / Quick Guide inside Mapper (works offline before opening work).
+Canonical file: MappingAuthoring.extension/lib/suzanoo_mapping/USER_GUIDE.txt
+It covers Create, Continue/Edit, P6 Changed, Validate/Export and file recovery.
+Labels now include New mapping, Capture Revit selection, Check saved work,
+Compare source XML and Change Activity. The guide is the current usage source;
+legacy button labels in the historical MS-1 gates below are not current UI copy.
 
 DESKTOP ACCEPTANCE — ตรวจเฉพาะวงจรใหม่ ไม่ทำ MS-0 campaign ซ้ำ
 ใช้สำเนา RVT เท่านั้น บันทึก PASS/FAIL และ screenshot/error เมื่อจำเป็น
@@ -128,7 +93,7 @@ Copy .mapping.json/.bak ไปสำรองหลัง Close work; ห้า�
 เป็นไฟล์ใหม่ หรือเก็บต้นฉบับส่งตรวจ
 
 AUTOMATED TESTS — สำหรับ Engineer/Coordinator บน CPython 3.9+
-เปิด terminal ที่ repository root หรือ root ของ ZIP:
+เปิด terminal ที่ repository root หลัง overlay ไฟล์ครบแล้ว (ZIP ไม่ใช่ full repository):
   python -m unittest discover -s tests/mapping -v
 ตรวจ exchange แบบ offline:
   python tools/validate_mapping_exchange.py "C:\path\Mapping-r4.exchange.json"

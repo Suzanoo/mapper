@@ -31,3 +31,11 @@ Defensive projection retains orphan/missing/ambiguous WBS records and cycles in 
 ## Compatibility boundaries
 
 Revit 2026.1 / accepted pyRevit IronPython 2.7 environment; CPython tests are not engine qualification. Native host categories only: Walls, Floors, Structural Columns, Structural Framing. Non-workshared saved/unmodified model guard remains. No linked authoring, MSP, IFC correspondence generation, geometry splitting, renderer or schedule revision migration in this milestone.
+
+## HELP-01 presentation contract
+
+The canonical English-first user guide is `MappingAuthoring.extension/lib/suzanoo_mapping/USER_GUIDE.txt`; Help reads it offline. Do not maintain a second manual copy. Thai examples/source labels remain Unicode. `guidance.py` owns presentation prerequisites; `feedback.py` tracks transient operation evidence and formats validation reasons. Neither changes model/Activity identities or saved schemas.
+
+UI button gating uses known session state. Native document/binding/disk checks still execute inside ExternalEvent. Expected domain/input rejections are actionable inline results; differing P6 bytes are a non-destructive comparison result, not refresh. Unexpected failures retain technical details. A reported write exception is not proof of rollback: after a failed write, unchanged old bytes can be verified read-only; otherwise the outcome is reported unconfirmed. A successful commit followed by reconciliation/display failure is explicitly reported as saved. Post-attach failure names the active file. No storage algorithm is redesigned.
+
+Compare source XML never updates dates, names, WBS or relationships. Check saved work and Validate still share the same checks and do not create revisions. HELP-01 does not implement REV-01 or a persistent source-mismatch state. Delivery is not Desktop acceptance.
