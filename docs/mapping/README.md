@@ -26,3 +26,7 @@ HELP-01 delivery is not acceptance; its desktop gates remain pending.
 MS-0 investigation, proof and final-assessment reports were accepted in the earlier revit-toolkit work. They are not present in this Mapper baseline and are not reconstructed here. The current PO authorization establishes MS-0/MS-1 acceptance. See STATUS.md for evidence boundaries.
 
 [Accepted HELP-01 investigation](MAPPER_USER_WORKFLOW_HELP_UX_INVESTIGATION.txt) is retained as authored. Its UI-01-pending wording describes the investigation date; STATUS.md and the current PO authorization supersede that historical status.
+
+## Verification ownership
+
+The [governing engineering workflow](../ENGINEERING.md) contains the single responsibility matrix for engineering verification, assisted native execution, PO acceptance and authorized Git integration. Desktop checklists do not transfer routine QA ownership to PO.

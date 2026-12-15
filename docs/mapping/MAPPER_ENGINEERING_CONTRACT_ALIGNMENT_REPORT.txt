@@ -1,0 +1,161 @@
+MAPPER — ENGINEERING WORKFLOW CONTRACT ALIGNMENT
+2026-10-28 | Documentation only | Review deliverable, not milestone acceptance
+
+SOURCES READ
+Read-only GitHub snapshots retrieved for this task:
+Mapper main: 9f1cc16652a7ec9b339596dc77dd661fc547b5ff
+Progress Studio main: 9e6c0a7b66ab400fd4bfc51f428042c795d549a5
+Source URLs follow https://github.com/Suzanoo/<repository>/blob/<SHA>/<path>.
+
+Progress Studio governing sources:
+- docs/README.md, Collaboration authority: current contracts replace old
+  CHATGPT_CONTRACT.md, WORK_CONTRACT.md and WORK_SKILL.md.
+- docs/ENGINEER_CONTRACT.md sections 1–9, 11–12: roles, authority, targeted
+  reading, reuse, evidence levels, milestone boundaries, handoff and Git.
+- docs/ENGINEER_WORKFLOW.md sections 2–6, 10–11, 13–16: verify-delta,
+  implementation/test sequence, risk-based verification, handoff and stop rules.
+- docs/COORDINATOR_CONTRACT.md sections 3–13, 15: independent engineering,
+  briefing/numbered PO questions, approved decision propagation, granular Git
+  authorization, verified integration and distinct acceptance levels.
+- docs/TESTING.md, Profiles and Normal development loop: focused/regression/
+  integration/smoke checks before handoff; broader release checks by risk.
+
+Mapper sources read:
+README.md; docs/ENGINEERING.md; docs/mapping/README.md;
+docs/mapping/CONTRACTS.md; docs/mapping/STATUS.md.
+HELP-01 evidence read in full from the delivered reports dated 2026-10-13:
+MAPPER_HELP01_IMPLEMENTATION_REPORT.txt and MAPPER_HELP01_DESKTOP_ACCEPTANCE.txt.
+These are delivered-artifact evidence, not files currently present in the
+retrieved main tree. No newer HELP-01 native outcome was established here.
+
+ADOPTED PRINCIPLES AND TRACEABILITY
+Progress Engineer Contract 1/3/4/5 + Workflow 2–6 → keep independent Engineer
+ownership, targeted reading, accepted notes and verify-delta, reuse-first,
+explicit distinction between facts/recommendations/decisions.
+Workflow 10–11 + TESTING development loop → Engineer executes feasible focused,
+regression, integration and artifact checks before handoff; no blanket request
+for PO to rerun ordinary engineering tests.
+Engineer Contract 7 + Coordinator Contract 13 → automated, native and PO
+acceptance evidence are separate. Revit replaces Excel as the relevant native
+application, without transferring Excel cell/formula rules into Mapper.
+Coordinator Contract 4–6 → Coordinator reviews evidence and briefs PO with
+numbered actual decisions, rather than substituting its preference for scope.
+Engineer Contract 8–9 + Coordinator Contract 9–12 → complete handoff precedes
+explicitly authorized Git; acceptance alone is not Git authority; verified
+integration is required before claiming closure.
+Engineer Contract 11 + Workflow 16 → stop after authorized delivery.
+
+The explicit feasible-verification/failure-simulation ownership rule is also
+required by THIS PO authorization. It is not misrepresented as a verbatim rule
+already present in Progress Studio. Progress Workflow 11 lists Desktop
+application/Excel acceptance by PO; that remains appropriate for product
+acceptance, but must not be generalized to assign all native technical QA to PO.
+The aligned Mapper contract separates execution capability from responsibility.
+
+DOCUMENTATION DESIGN / CHANGES
+1. docs/ENGINEERING.md: retain existing product-preservation/scope rules; extend
+   this existing governing document with precise ownership, workflow, evidence,
+   assisted native execution, granular Git and closure requirements.
+   This is the sole governing verification responsibility matrix.
+2. docs/mapping/README.md: add a link to that authority, no copied matrix.
+3. This report: alignment rationale, conflicts and HELP-01 assessment; not a
+   second governing contract.
+MANIFEST.txt records delivered hashes and original hashes for modified files.
+Complete files are in the ZIP, using exact repository-relative paths.
+No source/test changes, HELP-01 implementation edits or REV-01 work performed.
+Suggested commit message for the authorized operator only:
+  docs: align Mapper engineering verification and acceptance responsibilities
+
+RESPONSIBILITY MATRIX — REVIEW SUMMARY
+The canonical detailed matrix is docs/ENGINEERING.md, Verification and
+acceptance responsibility matrix. Its proposed assignment is:
+Engineering tests/regression/fault simulation/package checks: Engineer.
+Native verification where accessible: Engineer.
+Native execution unavailable to Engineer: prepared assisted execution arranged
+by Coordinator; PO may operate the environment, but Engineer retains design,
+interpretation, diagnosis and correction ownership.
+Product clarity/business suitability/final acceptance: PO.
+Evidence review, gate tracking and explicitly authorized integration: Coordinator.
+Closure: Coordinator records PO approval plus required verified integration.
+Mocks/headless tests: never evidence of actual Revit execution.
+
+CONFLICTS / INTEGRATION CAUTIONS
+- Mapper remote STATUS and README still describe UI-01 as pending. The explicit
+  HELP-01 PO authorization states UI-01 passed all five gates and is accepted/
+  closed at 9f1cc16. This is a known historical documentation discrepancy, not
+  grounds to repeat UI-01. This focused contract package does not rewrite the
+  milestone ledger or declare HELP-01 accepted. Coordinator should reconcile
+  current status with the authorized HELP-01 documentation overlay at integration.
+- HELP-01 was delivered as an overlay that also edits docs/mapping/README.md.
+  Remote main lacks those edits. Coordinator must merge the added verification
+  ownership paragraph into any locally applied HELP-01 index, retaining its
+  newer Help/report links; do not blindly replace a locally newer index with
+  this baseline-derived complete file. Check docs/ENGINEERING.md for local
+  changes too. This is an integration caveat, not authorization to overwrite.
+- Prior desktop-checklist titles can imply PO owns all execution. The governing
+  contract now distinguishes native engineering checks from PO decisions.
+  Historical reports/checklists remain evidence; their tasks must be assigned
+  using this contract. No acceptance gate is silently waived.
+- No conflict identified with many-to-many, host-only/P6, external persistence,
+  identity safeguards, renderer independence or no-model-write contracts.
+  docs/mapping/CONTRACTS.md is unchanged.
+- Progress Studio has three collaboration documents; Mapper already has one.
+  Intent is adopted into the existing authority instead of duplicating those
+  files. Excel-specific rules, test commands and directory conventions are not
+  imposed on Mapper. No test restructuring or new infrastructure authorized.
+
+HELP-01 — ADDITIONAL VERIFICATION ASSESSMENT
+Existing delivered report records 32 focused PASS and 112 total tests:
+111 PASS, 1 optional private P6 fixture SKIP, CPython 3.12.14/Linux.
+The focused tests are included in the total. These are historical reported
+execution results; no new run or independent re-execution occurred in this task.
+Coverage reported includes pre-commit failure, lost publication acknowledgement,
+post-commit reconciliation/display, post-attach Open/New/Recover, no-overwrite,
+source mismatch/cancellation, state controls, Help content, many-to-many,
+Undo/reopen and export. Its scope adequately supports reuse of automated evidence
+for the SAME delivered package; no basis here to require a fresh blanket run.
+Coordinator checks the existing logs/manifest accompany the exact applied package;
+Engineer investigates only a concrete missing artifact, changed code/environment,
+contradiction or failed behavior. An optional private-fixture skip is disclosed,
+not automatically a PO task or proof that the real source was tested in HELP-01.
+
+Remaining evidence gap: actual Revit/WPF execution of new Help ownership/focus,
+fonts/wrapping/scaling, topic navigation, real selection events/disabled controls,
+source-result presentation and their connection to native command execution.
+Headless mocks and grammar parsing cannot close these gaps. The existing report
+explicitly leaves them unverified. No accessible native Revit runtime has been
+established for Engineer in this session.
+
+Minimal remaining native session, only if no equivalent evidence already exists:
+- Engineer supplies exact package identity, safe model/work copies and expected
+  outcomes. Coordinator checks existing desktop results first, avoiding repeats.
+- Verify offline Help open/close/topics, readable English/Thai and usable focus.
+- Verify target/capture/row/filter controls actually respond in Revit and messages
+  remain readable at the installed scaling.
+- Compare original/changed XML and cancel once; observe non-destructive wording.
+- One representative many-to-many edit, reopen and export smoke confirms native
+  integration; reuse already recorded cases instead of rerunning the full suite.
+These are native technical checks owned by Engineer, with assisted execution only
+if the environment remains unavailable. No manual disk corruption, artificial
+crash or fault injection is assigned to PO. Existing automated failure evidence
+remains the appropriate basis; a new native exception requires Engineer triage.
+PO separately judges whether guidance, terminology and messages support actual
+engineering work. PO need not check source hashes, design tests or analyze stack
+traces. Unavailable scenarios remain explicitly unverified or explicitly waived
+by PO; neither becomes a PASS. No HELP-01 acceptance/closure is declared here.
+
+VERIFICATION OF THIS DOCUMENTATION DELIVERY
+Read sources at pinned SHAs; checked adopted principles against exact source
+sections; preserved product contract; checked changed-file list contains only
+Markdown/text; verified relative links against the retrieved Mapper tree and
+new files; ZIP integrity and SHA-256 manifest checked. No application tests rerun
+because no application behavior changed. No native Revit test performed.
+No Git command or GitHub write operation performed; reads used GET APIs only.
+
+REVIEW DECISIONS
+1. Approve the aligned governing ownership rule/matrix, including assisted
+   native execution without transferring engineering QA responsibility to PO.
+2. Review the bounded HELP-01 remaining native evidence plan; reuse any adequate
+   desktop results already held by Coordinator. Record PO acceptance separately.
+Git integration requires its own explicit authorization; this report grants none.
+Stop after documentation delivery. No new milestone authorized.
