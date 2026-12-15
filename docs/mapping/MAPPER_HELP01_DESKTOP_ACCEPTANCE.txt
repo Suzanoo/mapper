@@ -1,0 +1,78 @@
+MAPPER — HELP-01 PRODUCT OWNER DESKTOP ACCEPTANCE
+Baseline main 9f1cc16; UI-01 already ACCEPTED/CLOSED (do not repeat its campaign).
+HELP-01 status: PENDING desktop verification and PO approval.
+
+INSTALL
+1. Close the Mapper palette and keep a backup of existing work after closing it.
+2. Coordinator overlays MAPPER_HELP01_CHANGED_FILES_9f1cc16.zip onto the complete
+   9f1cc16 repository. The ZIP contains changed files only; retain baseline files.
+3. Replace the installed MappingAuthoring.extension with the complete resulting
+   folder, including guidance.py, feedback.py, help.xaml and USER_GUIDE.txt under
+   lib/suzanoo_mapping. Avoid duplicate extension installations.
+4. Reload pyRevit/restart Revit in the same accepted environment. Open a saved,
+   unmodified, non-workshared host and use a COPY of its .mapping.json for checks.
+   Record actual Revit/pyRevit/Python engine versions and Windows display scaling.
+
+A — Offline Help and first-open states
+Before opening work, open Help / Quick Guide. Read/switch all five topics,
+including the four workflows and Files/Recovery. English is readable; Thai
+example งานเทเสาชั้น 1 is intact; text scrolls and Close Help returns correctly.
+Help needs no internet and creates no mapping file or model change.
+New/Open/Recover available; Add/row edits/Undo/Export disabled with useful hints.
+PASS / FAIL: ______
+
+B — Existing work, target, capture and filters
+Open existing work with correct lineage. Confirm saved relationships remain;
+summary names active file/revision and auto-save; snapshot reminder is visible.
+Select Activity: target matches. Before Capture, Add is unavailable. Select
+eligible elements in Revit, Capture, check eligible count, then Add is available.
+Select review rows: selected count and edit-button states update immediately.
+Apply target/captured/text filters; visible vs saved totals are accurate.
+Clear review filters restores rows without changing saved revision. WBS heading
+clears target; collapse alone may retain it, as in accepted UI-01.
+PASS / FAIL: ______
+
+C — Source comparison and cancellation
+Compare the original XML: matching result, no update. Compare the changed-date
+XML already available from the PO trial: SOURCE DIFFERENT, explicitly OLD
+schedule/dates/mappings unchanged; no crash traceback/warning dialog for this
+expected result. Mapping counts/revision/date details remain the same.
+Cancel a comparison picker: explicit Canceled result, work remains usable.
+Validate afterward works against the stored snapshot, not the changed XML.
+If using an unsupported XML, expect SOURCE NOT ACCEPTED with a useful reason,
+not a claim that comparison succeeded. No schedule migration is expected.
+PASS / FAIL: ______
+
+D — Mapping and auto-save smoke (on the copy)
+Capture E1/E2 → Activity A; then E1 → Activity B. E1 retains both A and B.
+Repeat E1→B: no duplicate/revision increase. Select one relationship, Change
+Activity to C or Edit note (Thai allowed); other pairs remain. Remove one pair,
+Undo: restoration is saved as a new revision. Cancel another removal: no change.
+Check saved work / Validate do not add revisions. Close/Open restores the saved
+relationships/notes; capture is empty and session Undo is unavailable.
+PASS / FAIL: ______
+
+E — Validation, export and real feedback
+Validate displays reasons for any existing native/date issues. If there are no
+such cases, mark those reason displays NOT AVAILABLE; do not damage the model
+or redo deletion/IFC proofs to manufacture them. Automated fault tests cover
+pre-/post-commit and post-attach failures; do NOT simulate disk failure manually.
+Export valid work to a NEW filename: output path/origin revision are clear;
+work stays unchanged. Attempt that filename again: refuse overwrite clearly.
+Cancel an export: explicit cancellation. Missing dates, if present, may export
+with time_ready=false; unresolved elements must block it. Export never promises
+latest P6 dates, geometry or IFC/4D correspondence. No unexpected RVT changes.
+For a genuine unexpected error, inspect Details and record the stated saved/
+unconfirmed outcome; do not retry edits blindly.
+PASS / FAIL: ______
+
+RETURN TO COORDINATOR
+Record A–E results, unavailable subcases, versions/scaling, any clipped controls,
+incorrect states, duplicate failure dialogs and exact diagnostics if applicable.
+HELP-01 acceptance requires PO judgment on these actual desktop results;
+automated 32 focused / 112 total tests alone do not close this milestone.
+No need to resubmit RVT/IFC or repeat MS-0/MS-1/UI-01 proof campaigns.
+
+GATES
+Delivery → Coordinator review → PO Desktop Acceptance → PO approval →
+authorized Git merge → closure. No REV-01 work authorized by this checklist.

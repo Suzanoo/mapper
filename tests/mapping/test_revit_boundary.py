@@ -6,6 +6,7 @@ import sys
 import tempfile
 import types
 import unittest
+import xml.etree.ElementTree as ET
 from unittest.mock import Mock, patch
 from test_mapping import LIB, document, schedule, element
 from suzanoo_mapping import core, storage
@@ -23,7 +24,7 @@ class Items(list):
 
 class Control:
     def __init__(self):
-        self.Text = ''; self.IsEnabled = True; self.IsChecked = False
+        self.Text = ''; self.IsEnabled = True; self.IsChecked = False; self.SelectedIndex = -1
         self.Items = Items(); self.SelectedItem = None; self.selected = []
     @property
     def SelectedItems(self): return self.selected or [i for i in self.Items if getattr(i, 'IsSelected', False)]
@@ -32,11 +33,13 @@ class Control:
 class WPF:
     def __init__(self, path):
         self.Closing, self.Closed = EventHook(), EventHook()
-        for name in ('Workspace', 'Summary', 'Activities', 'ActivitySearch', 'ActivityDetails',
-                     'Relationships', 'ReviewSearch', 'OnlyActivity', 'OnlyCaptured',
-                     'Messages', 'CaptureSummary', 'TreeStatus'):
-            setattr(self, name, Control())
-        self.Activities = TreeControl()
+        for node in ET.parse(path).iter():
+            name = node.get('{http://schemas.microsoft.com/winfx/2006/xaml}Name')
+            if name:
+                setattr(self, name, TreeControl() if name == 'Activities' else Control())
+    def ShowDialog(self): return None
+    def Close(self): self.was_closed = True
+
 
 
 class Item:
@@ -269,7 +272,9 @@ class UIFlowTests(unittest.TestCase):
         from test_mapping import SOURCE
         altered = Path(self.tmp.name) / 'changed.xml'; altered.write_bytes(SOURCE.read_bytes() + b'\n')
         forms.pick_file.return_value = str(altered); before = self.bytes()
-        with self.assertRaisesRegex(MappingError, 'source changed'): self.perform('source')
+        self.perform('source')
+        self.assertIn('SOURCE DIFFERENT', self.window.Messages.Text)
+        self.assertIn('Stored schedule, dates and mappings remain unchanged', self.window.Messages.Text)
         self.assertEqual(before, self.bytes())
 
     def test_wrong_or_declined_binding_preserves_open_work(self):

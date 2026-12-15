@@ -59,3 +59,6 @@ dist/
 
 # Note: Commit intentional sanitized fixtures using git add -f,
 # or refine these rules when Work establishes test-data policy.
+
+# Sanitized, synthetic regression fixture only
+!tests/mapping/fixtures/sample_p6.xml

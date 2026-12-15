@@ -1,0 +1,165 @@
+MAPPER — HELP-01 IMPLEMENTATION REPORT
+2026-10-13 | Guided Workflows & Truthful Operation Feedback
+Baseline: Suzanoo/mapper main @ 9f1cc16652a7ec9b339596dc77dd661fc547b5ff
+
+STATUS
+Implementation delivered for Coordinator review and PO Desktop Acceptance.
+UI-01 is ACCEPTED and CLOSED: all five PO desktop gates passed and it is merged
+at 9f1cc16, as stated in the current authorization. HELP-01 is not yet accepted.
+No Git operations performed. No REV-01 or other future milestone implemented.
+
+BASELINE AND ENGINEERING APPROACH
+Read engineering contracts, current documentation, the accepted investigation,
+UI-01 code and tests. Retrieved the pinned repository tree through read-only
+GitHub GET APIs and verified all 31 baseline file blobs against their object
+hashes before editing an isolated copy. No clone/checkout/branch/commit/push.
+No AGENTS.md was present in that pinned tree. The older 69c50fa baseline was
+not used for implementation. Status docs in 9f1cc16 still had historical pending
+wording; current README/status now follow the authoritative PO acceptance.
+
+IMPLEMENTED BEHAVIOR
+1. Offline Help / Quick Guide
+   Visible before opening work and outside the disabled operation workspace.
+   One read-only topic window: Create New Mapping; Open, Continue & Edit;
+   P6 Schedule Changed; Validate & Export; Files, Recovery & Messages.
+   English first, with a Thai construction example. No localization framework.
+   Canonical guide is bundled once at:
+   MappingAuthoring.extension/lib/suzanoo_mapping/USER_GUIDE.txt
+   Help reads this exact UTF-8 file. Repository docs link to it, rather than
+   maintaining another manual copy. Missing Help assets produce an actionable
+   installation message and diagnostics; Help does not submit mapping commands.
+
+2. Command and state clarity
+   Labels now include New mapping, Capture Revit selection, Check saved work,
+   Compare source XML, Change Activity and Remove relationships.
+   Tooltips explain purposes and missing prerequisites, including disabled
+   buttons. Known-state controls prevent Add without an Activity/capture,
+   relationship edits without rows, Undo without session history and Export
+   without relationships. Runtime Revit/binding/disk safeguards remain intact.
+   Existing WBS hierarchy, exact Activity selection identity and layout remain.
+   Summary shows active file and saved revision with auto-save. A persistent
+   snapshot line warns that dates are from import and comparison never updates.
+   Capture count, selected relationship count, active filters and visible/saved
+   relationship totals are visible. Clear review filters is presentation only.
+   Checked filters remain removable even if their target/buffer becomes empty.
+
+3. Source comparison and validation
+   Equal bytes: matching result, no import. Different bytes: clear inline
+   SOURCE DIFFERENT result, no crash dialog or expected-error traceback.
+   Explains whitespace/other-project differences, unchanged snapshot/dates/pairs,
+   old-schedule continuation and unsupported refresh/migration.
+   Invalid/profile-rejected XML: SOURCE NOT ACCEPTED with reason; unreadable
+   file: file failure. Cancellation explicitly says no change by that operation.
+   Compare still uses the existing whole-file hash; no semantic diff added.
+   Validate and Check saved work still execute identical existing checks and
+   do not save a revision. Feedback now includes native identity reasons and
+   Activity date issues, empty-work explanation and export limitations.
+   Missing dates can still export with time_ready=false; unresolved elements
+   still block export. No accepted export policy changed.
+
+4. Truthful persistence-result feedback
+   A transient Operation object tracks action, stage, attempted output and
+   acknowledged publication. It is not stored in work/exchange/history.
+   - Preconditions/cancellation/no-write failures never claim a save occurred.
+   - If commit raises, a read-only check can verify original working bytes are
+     unchanged. Otherwise publication is reported UNCONFIRMED, never assumed
+     rolled back. An exception may occur after actual file replacement.
+   - A successful commit followed by reconciliation/display failure explicitly
+     reports the saved revision/path and warns against blind repetition.
+   - A post-attach failure names the now-active work; New/Recover publication
+     is distinguished from Open's no-write behavior.
+   - Export publication is distinguished from subsequent display failure;
+     uncertain publication never claims output was absent.
+   Expected input/domain rejections stay inline with next steps, not a crash
+   traceback. Unexpected failures retain Details and pyRevit diagnostics.
+   Recoverable Python file-access failures have file-specific guidance.
+   Combined operation and refresh failures produce at most one failure modal;
+   diagnostics retain both causes. Native .NET exceptions not recognized as
+   Python I/O types fall back to technical failure with truthful file outcome.
+
+PRESERVED CONTRACTS
+core.py, p6.py, storage.py, revit_adapter.py and activity_tree.py are byte-for-byte
+unchanged from 9f1cc16. Many-to-many Add/edit/remove, stable pair identity,
+no-op behavior, auto-save, one-step session Undo, exact native identity lookup,
+model guards, recover-to-new, no-overwrite exports and no-Revit-write behavior
+remain on existing commands. Formats remain suzanoo-mapping-work-1 and
+suzanoo-mapping-exchange-1-pilot. No migration, links, IFC/4D consumer, new
+categories, recovery algorithm or renderer choice introduced.
+
+TEST FIXTURE REPAIR
+Pinned repository lacked tests/mapping/fixtures/sample_p6.xml even though its
+tests referenced it. Restored the previously delivered SYNTHETIC 3-Activity /
+4-WBS fixture; .gitignore now explicitly permits this one sanitized XML.
+No real/private schedule is distributed. This is test packaging, not expanded
+P6 support. The original real-source checksum/date test remains optional through
+MAPPER_REAL_P6 and is skipped in this delivery's portable regression run.
+
+EXECUTED VERIFICATION — NOT DESKTOP
+Runtime: CPython 3.12.14, Linux; Revit/WPF are explicit mocks.
+Commands from complete repository root after overlay:
+  python3 -B -W ignore::DeprecationWarning -m unittest discover -s tests/mapping -p "test_help01.py" -v
+Result: 32 tests run, 32 PASS, exit 0.
+  python3 -B -W ignore::DeprecationWarning -m unittest discover -s tests/mapping -p "test_*.py" -v
+Result: 112 tests run, 111 PASS, 1 SKIP (optional private original P6 fixture),
+zero failures/errors, exit 0. The 32 focused tests are included in the 112 total;
+do not add these numbers as separate test coverage.
+Exact outputs/runtime:
+  docs/mapping/evidence/HELP01_AUTOMATED_TEST_RESULTS.txt
+
+Coverage includes Help without/open work, canonical topics/Thai content, XAML
+handlers, command gating/counts/filters, many-to-many/Undo/reopen, equal/different/
+canceled/invalid/unreadable sources, native/date validation, canceled edits,
+pre-commit failure, publication-with-lost-acknowledgement, unreadable outcome,
+post-commit reconcile/refresh, post-attach Open/New/Recover, combined failures,
+export cancellation/no-overwrite/publication failures and old regressions.
+Added-activity comparison fixture can contain a duplicate row: that test proves
+raw checksum behavior only, not that the changed candidate can be imported.
+Production Python files passed a legacy Python grammar parse; this does not
+execute IronPython or prove WPF/.NET compatibility. Existing AST checks verify
+absence of Revit model-write calls; XAML/event names are statically checked.
+No unrelated MS-0 native/IFC campaign or new desktop proof was run.
+
+DELIVERY CONTENTS / MANIFEST
+Complete changed/new files are at exact repository-relative paths in:
+  MAPPER_HELP01_CHANGED_FILES_9f1cc16.zip
+Apply as an overlay to the complete 9f1cc16 baseline; this is not a standalone
+extension installer. Preserve all unchanged files. No file deletion required.
+  HELP01_CHANGED_FILES_MANIFEST.txt
+records baseline/current SHA-256, byte counts and change categories; manifest
+itself is excluded from its hash table. Historic manifests/reports remain.
+The accepted investigation is included unchanged as historical context under
+docs/mapping. Its then-pending UI-01 wording is superseded by STATUS.md.
+
+MAIN IMPLEMENTATION REFERENCES
+MappingAuthoring.extension/lib/suzanoo_mapping/ui.py:
+  HelpWindow, Handler.Execute, MappingWindow.update_controls, failure, perform.
+.../guidance.py: canonical topic reader, command explanations/prerequisites.
+.../feedback.py: Operation.outcome, validation_text.
+.../window.xaml, help.xaml, USER_GUIDE.txt: UI and canonical offline content.
+tests/mapping/test_help01.py: focused verification; test_revit_boundary.py:
+  existing fake controls now reflect named XAML controls; changed-source test
+  expects the approved non-destructive result while preserving file assertions.
+Root README and docs/mapping index/contracts/status/install describe current use.
+
+KNOWN LIMITATIONS / DESKTOP GATE
+Actual Revit/pyRevit Help focus/ownership, topic switching, button event updates,
+English/Thai font rendering and layout at the PO's display scaling are not
+established by mocks. Verify them with MAPPER_HELP01_DESKTOP_ACCEPTANCE.txt.
+The accepted installed environment must be retained; Python grammar checks do
+not qualify a different engine. WPF errors outside the ExternalEvent path still
+require normal diagnostics and desktop observation.
+Known-state gating does not poll the Revit document from WPF; a later host switch
+or modification is correctly rejected at command execution. A captured buffer
+is still explicit and can become stale; Add re-resolves it.
+Source-difference results are not persisted. Reopening uses the same snapshot;
+the permanent snapshot reminder/Help explain this. No refresh is available.
+An unconfirmed write is conservatively reported as such; preserve/inspect the
+file before retrying. There is no new automated recovery or rollback machinery.
+All existing single-writer/local storage/non-workshared/category restrictions
+remain. Tree scalability and new P6 profiles are not expanded by HELP-01.
+No unresolved product conflict requires a new scope decision. HELP-01 needs
+Coordinator review and PO Desktop Acceptance before PO approval/merge/closure.
+
+STOP BOUNDARY
+This delivery completes the authorized implementation work, not milestone
+acceptance. Work stops here; REV-01 and future milestones remain unauthorized.
