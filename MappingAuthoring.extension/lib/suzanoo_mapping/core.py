@@ -5,12 +5,13 @@ import copy
 import datetime
 import uuid
 from . import VERSION
-from . import p6
+from . import p6, actuals
 from .p6 import MappingError
 
 WORK_FORMAT = 'suzanoo-mapping-work-1'
 EXCHANGE_FORMAT = 'suzanoo-mapping-exchange-1-pilot'
-CATEGORIES = ('OST_Walls', 'OST_Floors', 'OST_StructuralColumns', 'OST_StructuralFraming')
+CATEGORIES = ('OST_Walls', 'OST_Floors', 'OST_StructuralColumns', 'OST_StructuralFraming',
+              'OST_StructuralFoundation')
 try:
     TEXT = (basestring,)
     as_text = unicode
@@ -71,7 +72,7 @@ def validate_element(e):
 
 def validate(state):
     try:
-        if state['format'] != WORK_FORMAT:
+        if state['format'] not in (WORK_FORMAT, actuals.WORK):
             raise MappingError('Unsupported working-file format. No automatic migration.')
         require_text(state['working_id'], 'working document identity')
         require_text(state['model']['key'], 'logical model key')
@@ -104,6 +105,7 @@ def validate(state):
         history = state['history']
         if not isinstance(history, list) or not history or history[-1]['revision'] != state['revision']:
             raise MappingError('Invalid history/revision.')
+        actuals.validate_work(state)
     except (KeyError, TypeError, AttributeError) as ex:
         raise MappingError('Incomplete working document: %s' % ex)
 
@@ -197,6 +199,7 @@ def revision(candidate, before, actor, action, ids):
     result['history'] = copy.deepcopy(before['history']) + [{
         'revision': result['revision'], 'utc': result['updated_utc'],
         'actor': actor, 'action': action, 'relationship_ids': list(ids)}]
+    actuals.audit(result, before, action, result['history'][-1])
     validate(result)
     return result
 
@@ -290,3 +293,68 @@ def validate_exchange(data):
             raise MappingError('Exchange validation/provenance mismatch.')
     except (KeyError, TypeError, AttributeError) as ex:
         raise MappingError('Incomplete exchange: %s' % ex)
+
+
+def progress_copy(state):
+    """Transient base for the first report. Publish only the completed revision."""
+    validate(state)
+    if state['format'] != WORK_FORMAT:
+        raise MappingError('Expected original work-1.')
+    result = copy.deepcopy(state)
+    result.update(format=actuals.WORK, working_id=key('work'), producer_version=VERSION,
+                  parent_work={'working_id': state['working_id'], 'revision': state['revision']},
+                  actuals={})
+    return result
+
+
+def progress_exchange(state, document, resolution):
+    if state['format'] != actuals.WORK:
+        raise MappingError('Record actual progress before exporting progress.')
+    mapping = exchange(state, document, resolution)
+    groups = actuals.membership(mapping['relationships'])
+    reports = []
+    for a in mapping['schedule']['activities']:
+        k = a['key']
+        if k in state['actuals']:
+            row = copy.deepcopy(state['actuals'][k])
+            row.update(activity_key=k, status=actuals.status(row),
+                       scope_review=actuals.needs_review(row, groups.get(k, [])))
+            reports.append(row)
+    result = dict(format=actuals.OUTPUT, precision='site-calendar-day',
+                  mapping=mapping, reports=reports,
+                  unlinked_activity_keys=[r['activity_key'] for r in reports if r['activity_key'] not in groups])
+    validate_progress(result)
+    return result
+
+
+def validate_progress(data):
+    """Validate portable joins and derived facts without access to the host."""
+    try:
+        if (data['format'] != actuals.OUTPUT or data['precision'] != 'site-calendar-day'
+                or not isinstance(data['reports'], list)):
+            raise MappingError('Unsupported progress contract.')
+        mapping = data['mapping']
+        validate_exchange(mapping)
+        if type(mapping['origin']['revision']) is not int or mapping['origin']['revision'] < 1:
+            raise MappingError('Invalid progress revision.')
+        groups = actuals.membership(mapping['relationships'])
+        acts = dict((a['key'], a) for a in mapping['schedule']['activities'])
+        seen = set()
+        for item in data['reports']:
+            if not isinstance(item, dict):
+                raise MappingError('Invalid progress report.')
+            row = item.copy()
+            k = row.pop('activity_key')
+            label, review = row.pop('status'), row.pop('scope_review')
+            actuals.validate_record(row)
+            if k in seen or k not in acts or acts[k].get('Type') not in actuals.TYPES:
+                raise MappingError('Unknown, unsupported or duplicate progress Activity.')
+            if label != actuals.status(row) or review is not actuals.needs_review(row, groups.get(k, [])):
+                raise MappingError('Inconsistent Activity status or scope.')
+            seen.add(k)
+        if 'unlinked_activity_keys' in data:
+            expected = [r['activity_key'] for r in data['reports'] if r['activity_key'] not in groups]
+            if data['unlinked_activity_keys'] != expected:
+                raise MappingError('Unlinked Activity index disagrees with mapping.')
+    except (KeyError, TypeError, AttributeError) as ex:
+        raise MappingError('Incomplete progress exchange: %s' % ex)

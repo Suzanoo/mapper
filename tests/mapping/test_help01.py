@@ -17,7 +17,7 @@ class HelpContentTests(unittest.TestCase):
     def test_canonical_offline_guide_and_all_topics(self):
         topics = guidance.guide_topics()
         self.assertEqual(['Create New Mapping', 'Open, Continue & Edit', 'P6 Schedule Changed',
-                          'Validate & Export', 'Files, Recovery & Messages'], [t for t, body in topics])
+                          'Validate & Export', 'Files, Recovery & Messages', 'Actual Progress'], [t for t, body in topics])
         text = '\n'.join(body for t, body in topics)
         for required in ('.mapping.json', '.exchange.json', 'captured', 'Undo', '.bak', 'งานเทเสาชั้น 1', 'unsupported'):
             self.assertIn(required, text)

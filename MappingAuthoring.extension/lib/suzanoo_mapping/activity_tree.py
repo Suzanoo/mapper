@@ -2,6 +2,7 @@
 """Presentation only. Never changes normalized schedule records or mapping keys."""
 from __future__ import unicode_literals
 from collections import Counter
+from .presentation import label as display_label
 
 
 def build(schedule):
@@ -26,7 +27,7 @@ def build(schedule):
             reason = 'Unresolved or ambiguous WBS parent: %s' % parent
         parents[i] = lookup.get(parent) if parent and not reason else None
         nodes.append({'id': ('wbs', i), 'kind': 'wbs', 'activity_key': None,
-                      'label': '[WBS] %s | %s' % (row.get('Code') or '(no code)', row.get('Name') or '(unnamed)'),
+                      'label': '[WBS] %s | %s' % (display_label(row.get('Code')) or '(no code)', display_label(row.get('Name')) or '(unnamed)'),
                       'reason': reason, 'children': []})
     # Functional graph cycle detection; iterative, including disconnected cycles.
     done = set()
@@ -63,7 +64,7 @@ def build(schedule):
             reason = (reason + '; ' if reason else '') + 'Missing/duplicate Activity key: selection disabled'
         node = {'id': ('activity', i), 'kind': 'activity',
                 'activity_key': key if selectable else None,
-                'label': '%s | %s' % (activity.get('Id') or '(no code)', activity.get('Name') or '(unnamed)'),
+                'label': '%s | %s' % (display_label(activity.get('Id')) or '(no code)', display_label(activity.get('Name')) or '(unnamed)'),
                 'reason': reason, 'children': []}
         if wbs in lookup:
             nodes[lookup[wbs]]['children'].append(node)
@@ -113,3 +114,29 @@ def selected_key(node):
     if node and node.get('kind') == 'activity':
         return node.get('activity_key')
     return None
+
+
+def report_view(roots, state, mode):
+    """Annotate the transient projection and keep matching leaves with ancestors."""
+    from . import actuals
+    groups = actuals.membership(state['relationships'])
+    rows = state.get('actuals', {})
+    for node in reversed(list(walk(roots))):
+        if node['kind'] != 'activity':
+            if mode > 0:
+                node['children'] = [n for n in node['children'] if n.get('keep')]
+            node['keep'] = bool(node['children'])
+            continue
+        key = selected_key(node)
+        row, links = rows.get(key), groups.get(key, [])
+        review = actuals.needs_review(row, links)
+        label = actuals.status(row)
+        if row:
+            context = '  ·  Unlinked' if not links else ('  ·  Review scope' if review else '')
+            node['label'] += '  ·  ' + label + context
+        node['keep'] = (mode <= 0 or (mode == 1 and bool(links)) or
+                        (mode == 2 and label == 'In progress') or
+                        (mode == 3 and label == 'Finished') or
+                        (mode == 4 and not row) or (mode == 5 and review) or
+                        (mode == 6 and not links))
+    return [n for n in roots if n['keep']] if mode > 0 else roots
