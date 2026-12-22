@@ -53,16 +53,19 @@ def extract(doc, e):
         raise MappingError('Types, links, CAD, containers and Parts are excluded.')
     if e.ViewSpecific or e.Category is None:
         raise MappingError('View-specific or uncategorized element excluded.')
-    categories = dict((str(int(getattr(DB.BuiltInCategory, k))), k) for k in core.CATEGORIES)
+    categories = dict((str(int(getattr(DB.BuiltInCategory, k))), k) for k in core.CATEGORIES
+                      if hasattr(DB.BuiltInCategory, k))
     category = categories.get(id_text(e.Category.Id))
     if category is None:
-        raise MappingError('Supported: Walls, Floors, Structural Columns and Structural Framing.')
+        raise MappingError('Unsupported category %s (ID %s). See Help for supported host categories.' %
+                           (e.Category.Name, id_text(e.Category.Id)))
     if isinstance(e, DB.FamilyInstance) and e.SuperComponent is not None:
         raise MappingError('Nested family instances are not qualified in this pilot.')
     level_params = {
         'OST_Walls': ('WALL_BASE_CONSTRAINT',),
         'OST_Floors': ('LEVEL_PARAM',),
         'OST_StructuralColumns': ('FAMILY_BASE_LEVEL_PARAM',),
+        'OST_StructuralFoundation': ('FAMILY_LEVEL_PARAM', 'LEVEL_PARAM', 'FAMILY_BASE_LEVEL_PARAM'),
         'OST_StructuralFraming': ('INSTANCE_REFERENCE_LEVEL_PARAM',)}
     level, basis = None, 'unknown: no associated level; not a geometric zone'
     for param_name in level_params[category]:

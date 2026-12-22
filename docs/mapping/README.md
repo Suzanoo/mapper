@@ -4,6 +4,8 @@ Start with [current status](STATUS.md), [contracts](CONTRACTS.md) and [engineeri
 
 ## Current usage and delivery
 
+- [ACT-01 working files, field semantics and progress output](ACT01.md)
+
 - [Canonical offline user guide](../../MappingAuthoring.extension/lib/suzanoo_mapping/USER_GUIDE.txt): bundled once; Help reads this exact content
 - [HELP-01 implementation report](MAPPER_HELP01_IMPLEMENTATION_REPORT.txt)
 - [HELP-01 desktop checklist](MAPPER_HELP01_DESKTOP_ACCEPTANCE.txt)
@@ -11,7 +13,7 @@ Start with [current status](STATUS.md), [contracts](CONTRACTS.md) and [engineeri
 
 UI-01 is accepted and closed (all five PO desktop gates, main 9f1cc16).
 Its original delivery report/checklist below remain historical evidence.
-HELP-01 delivery is not acceptance; its desktop gates remain pending.
+The 15 December 2026 acceptance entry supersedes pending labels in historical HELP-01 documents.
 
 - [Installation and historical MS-1 desktop procedure](INSTALL_AND_DESKTOP_ACCEPTANCE.txt)
 - [UI-01 implementation/test report](UI01_IMPLEMENTATION_REPORT.txt)
@@ -30,3 +32,6 @@ MS-0 investigation, proof and final-assessment reports were accepted in the earl
 ## Verification ownership
 
 The [governing engineering workflow](../ENGINEERING.md) contains the single responsibility matrix for engineering verification, assisted native execution, PO acceptance and authorized Git integration. Desktop checklists do not transfer routine QA ownership to PO.
+
+For the ACT-01 refinement see [compatibility](ACT01.md#refinement-compatibility)
+and the updated Actual Progress topic in the offline guide.

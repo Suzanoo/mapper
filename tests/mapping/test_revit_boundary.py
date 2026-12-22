@@ -123,7 +123,7 @@ DB = types.SimpleNamespace(ElementId=Id, Element=Element, ElementType=ElementTyp
     RevitLinkInstance=Link, ImportInstance=Import, Group=Group, AssemblyInstance=Assembly,
     Part=Part, FamilyInstance=FamilyInstance, Level=Level,
     StorageType=types.SimpleNamespace(ElementId='ElementId'),
-    BuiltInCategory=types.SimpleNamespace(OST_Walls=-1, OST_Floors=-2, OST_StructuralColumns=-3, OST_StructuralFraming=-4),
+    BuiltInCategory=types.SimpleNamespace(OST_Walls=-1, OST_Floors=-2, OST_StructuralColumns=-3, OST_StructuralFraming=-4, OST_StructuralFoundation=-5),
     BuiltInParameter=types.SimpleNamespace(WALL_BASE_CONSTRAINT='wall', LEVEL_PARAM='floor', FAMILY_BASE_LEVEL_PARAM='column', INSTANCE_REFERENCE_LEVEL_PARAM='frame'),
     Document=types.SimpleNamespace(GetDocumentVersion=lambda d: types.SimpleNamespace(VersionGUID='r1', NumberOfSaves=10)))
 forms = types.SimpleNamespace(WPFWindow=WPF, alert=Mock(return_value=True), pick_file=Mock(return_value=None),

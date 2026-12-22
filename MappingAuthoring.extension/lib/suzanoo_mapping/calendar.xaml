@@ -1,0 +1,18 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Choose a site day" Language="en-US" SizeToContent="WidthAndHeight"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize" FontFamily="Segoe UI"
+        Background="#F4F7F8" Foreground="#203843">
+  <StackPanel Margin="16">
+    <TextBlock x:Name="DayTitle" FontWeight="SemiBold" FontSize="16"/>
+    <Viewbox Width="294" Margin="0,12">
+      <Calendar x:Name="Picker" Language="en-US" SelectionMode="SingleDate"/>
+    </Viewbox>
+    <TextBlock x:Name="Notice" Width="294" TextWrapping="Wrap" Foreground="#963A24"/>
+    <DockPanel Margin="0,8,0,0" LastChildFill="False">
+      <Button Content="Today" Padding="11,6" Click="on_today"/>
+      <Button DockPanel.Dock="Right" Content="Use date" Padding="11,6" Background="#FFCA53" Click="on_use"/>
+      <Button DockPanel.Dock="Right" Content="Cancel" Padding="11,6" Margin="0,0,6,0" IsCancel="True"/>
+    </DockPanel>
+  </StackPanel>
+</Window>

@@ -1,76 +1,122 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Mapper — WBS Mapping Authoring" Width="1120" Height="800"
-        MinWidth="940" MinHeight="670" WindowStartupLocation="CenterScreen"
-        Background="#F5F5F3" Foreground="#20262B" FontFamily="Segoe UI" FontSize="13">
-  <Window.Resources>
-    <Style TargetType="Button"><Setter Property="ToolTipService.ShowOnDisabled" Value="True"/><Setter Property="Margin" Value="0,0,6,6"/><Setter Property="Padding" Value="10,6"/></Style>
-    <Style TargetType="TextBox"><Setter Property="Padding" Value="6"/><Setter Property="Margin" Value="0,4,0,6"/></Style>
-    <Style TargetType="ListBox"><Setter Property="BorderBrush" Value="#CBD0D4"/><Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto"/></Style>
-  </Window.Resources>
-  <DockPanel Margin="14">
-    <WrapPanel DockPanel.Dock="Top">
-      <Button Content="Help / Quick Guide" Click="on_help"/>
-      <Button x:Name="DetailsButton" Content="Details" Click="on_details" IsEnabled="False" ToolTip="Technical details for the last failure"/>
-      <TextBlock Text="Confirmed Mapping edits auto-save. Help works offline." VerticalAlignment="Center"/>
-    </WrapPanel>
-  <Grid x:Name="Workspace">
-    <Grid.RowDefinitions>
-      <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
-      <RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="125"/>
-    </Grid.RowDefinitions>
-    <WrapPanel>
-      <Button x:Name="NewButton" Content="New mapping…" Click="on_new"/>
-      <Button x:Name="OpenButton" Content="Open work" Click="on_open"/>
-      <Button x:Name="CloseButton" Content="Close work" Click="on_close_work"/>
-      <Button x:Name="SaveButton" Content="Check saved work" Click="on_save"/>
-      <Button x:Name="RecoverButton" Content="Recover backup" Click="on_recover"/>
-      <Button x:Name="SourceButton" Content="Compare source XML…" Click="on_check_source"/>
-      <Button x:Name="ValidateButton" Content="Validate" Click="on_validate"/>
-      <Button x:Name="ExportButton" Content="Export" Click="on_export"/>
-    </WrapPanel>
-    <StackPanel Grid.Row="1"><TextBlock x:Name="Summary" Text="Open a saved host RVT, then create or open a mapping working document." TextWrapping="Wrap" Margin="0,4,0,10" FontWeight="SemiBold"/><TextBlock x:Name="SnapshotStatus" TextWrapping="Wrap" Margin="0,0,0,6"/></StackPanel>
-    <Grid Grid.Row="2">
-      <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="3*"/></Grid.ColumnDefinitions>
-      <Grid>
-        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="115"/></Grid.RowDefinitions>
-        <TextBlock Text="1. WBS → Activities" FontWeight="Bold"/>
-        <StackPanel Grid.Row="1">
-          <TextBox x:Name="ActivitySearch" ToolTip="Search activity code/name or WBS; ancestors stay visible" TextChanged="on_activity_filter"/>
-          <WrapPanel><Button Content="Expand all" Click="on_expand_tree"/><Button Content="Collapse all" Click="on_collapse_tree"/></WrapPanel>
-          <TextBlock x:Name="TreeStatus" TextWrapping="Wrap" Margin="0,0,0,6"/>
-        </StackPanel>
-        <TreeView Grid.Row="2" x:Name="Activities" SelectedItemChanged="on_activity_changed" BorderBrush="#CBD0D4" ScrollViewer.HorizontalScrollBarVisibility="Auto"/>
-        <TextBox Grid.Row="3" x:Name="ActivityDetails" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Mapper — Mapping and actual progress"
+ Width="1160" Height="790" MinWidth="940" MinHeight="650" WindowStartupLocation="CenterScreen"
+ Background="#F1F5F6" Foreground="#203945" FontFamily="Segoe UI" FontSize="13" UseLayoutRounding="True">
+ <Window.Resources>
+  <Style TargetType="Button">
+   <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
+   <Setter Property="Padding" Value="9,5"/><Setter Property="Margin" Value="0,0,5,4"/>
+   <Setter Property="Background" Value="#FFFFFF"/><Setter Property="BorderBrush" Value="#B7C8CE"/>
+  </Style>
+  <Style TargetType="TextBox"><Setter Property="Padding" Value="6,4"/><Setter Property="BorderBrush" Value="#BCCBD0"/></Style>
+  <Style TargetType="CheckBox"><Setter Property="Margin" Value="0,4,12,4"/></Style>
+  <Style TargetType="GridSplitter"><Setter Property="Background" Value="#CAD7DA"/>
+   <Setter Property="ShowsPreview" Value="True"/><Setter Property="ResizeBehavior" Value="PreviousAndNext"/></Style>
+ </Window.Resources>
+ <DockPanel>
+  <Border DockPanel.Dock="Top" Background="#193C47" Padding="14,8,8,5">
+   <DockPanel>
+    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+     <Button Content="Help / Quick Guide" Click="on_help"/>
+     <Button x:Name="DetailsButton" Content="Details" Click="on_details" IsEnabled="False" ToolTip="Technical details for the last failure"/>
+    </StackPanel>
+    <TextBlock x:Name="Summary" TextTrimming="CharacterEllipsis" Foreground="White" FontWeight="SemiBold" VerticalAlignment="Center"/>
+   </DockPanel>
+  </Border>
+  <Grid x:Name="Workspace" Margin="12,8,12,10">
+   <Grid.RowDefinitions>
+    <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*" MinHeight="352"/>
+    <RowDefinition Height="8"/><RowDefinition Height="106" MinHeight="68"/>
+   </Grid.RowDefinitions>
+   <WrapPanel>
+    <Button x:Name="NewButton" Content="New mapping…" Click="on_new"/>
+    <Button x:Name="OpenButton" Content="Open work" Click="on_open"/>
+    <Button x:Name="CloseButton" Content="Close work" Click="on_close_work"/>
+    <Button x:Name="RecoverButton" Content="Recover backup" Click="on_recover"/>
+    <Button x:Name="SaveButton" Content="Check saved work" Click="on_save" Margin="8,0,5,4"/>
+    <Button x:Name="SourceButton" Content="Compare XML…" Click="on_check_source"/>
+    <Button x:Name="ValidateButton" Content="Validate" Click="on_validate"/>
+    <Button x:Name="ExportButton" Content="Export mapping" Click="on_export" Margin="8,0,5,4"/>
+    <Button x:Name="ProgressButton" Content="Export progress…" Click="on_progress" Background="#D5EBE6"/>
+   </WrapPanel>
+   <TextBlock Grid.Row="1" x:Name="SnapshotStatus" TextTrimming="CharacterEllipsis" Foreground="#465F6C" Margin="0,2,0,8"/>
+   <Grid Grid.Row="2">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="43*" MinWidth="350"/><ColumnDefinition Width="9"/><ColumnDefinition Width="57*" MinWidth="465"/></Grid.ColumnDefinitions>
+    <Border Padding="10" Background="White">
+     <Grid>
+      <Grid.RowDefinitions>
+       <RowDefinition Height="Auto"/><RowDefinition Height="*" MinHeight="80"/>
+       <RowDefinition Height="7"/><RowDefinition Height="108" MinHeight="62"/>
+      </Grid.RowDefinitions>
+      <StackPanel>
+       <DockPanel>
+        <Button DockPanel.Dock="Right" x:Name="ActualButton" Content="Actual progress…" Click="on_actual" Background="#F2C450" FontWeight="SemiBold"/>
+        <TextBlock Text="WBS / Activities" FontWeight="SemiBold" FontSize="16" VerticalAlignment="Center"/>
+       </DockPanel>
+       <TextBlock x:Name="ActualHint" TextWrapping="Wrap" Foreground="#275E67" Margin="0,0,0,6"/>
+       <DockPanel>
+        <ComboBox DockPanel.Dock="Right" x:Name="ReportFilter" SelectedIndex="0" MinWidth="132" Margin="6,0,0,0" Padding="6,4" SelectionChanged="on_activity_filter">
+         <ComboBoxItem Content="All activities"/><ComboBoxItem Content="Linked"/><ComboBoxItem Content="In progress"/>
+         <ComboBoxItem Content="Finished"/><ComboBoxItem Content="No field report"/><ComboBoxItem Content="Review scope"/><ComboBoxItem Content="Unlinked"/>
+        </ComboBox>
+        <TextBlock DockPanel.Dock="Left" Text="Find" VerticalAlignment="Center" Margin="0,0,6,0"/>
+        <TextBox x:Name="ActivitySearch" ToolTip="Search activity code, name or WBS" TextChanged="on_activity_filter"/>
+       </DockPanel>
+       <DockPanel Margin="0,5,0,0">
+        <Button DockPanel.Dock="Right" Content="Reset" ToolTip="Clear schedule search and status" Click="on_reset_tree" Padding="6,3"/>
+        <Button DockPanel.Dock="Right" Content="Collapse" Click="on_collapse_tree" Padding="6,3"/>
+        <Button DockPanel.Dock="Right" Content="Expand" Click="on_expand_tree" Padding="6,3"/>
+        <TextBlock x:Name="TreeStatus" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+       </DockPanel>
+      </StackPanel>
+      <TreeView Grid.Row="1" x:Name="Activities" SelectedItemChanged="on_activity_changed" BorderBrush="#CBD6DB" ScrollViewer.HorizontalScrollBarVisibility="Auto"/>
+      <GridSplitter Grid.Row="2" ResizeDirection="Rows" Height="3" HorizontalAlignment="Stretch" VerticalAlignment="Center" ToolTip="Resize activity details"/>
+      <TextBox Grid.Row="3" x:Name="ActivityDetails" IsReadOnly="True" Background="#EFF5F5" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+     </Grid>
+    </Border>
+    <GridSplitter Grid.Column="1" ResizeDirection="Columns" Width="3" HorizontalAlignment="Center" VerticalAlignment="Stretch" ToolTip="Resize schedule and mapping"/>
+    <Border Grid.Column="2" Background="White" Padding="10">
+     <Grid>
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*" MinHeight="52"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <StackPanel>
+       <DockPanel>
+        <Button DockPanel.Dock="Right" x:Name="AssignButton" Content="Add to Activity" Click="on_assign" Background="#D5EBE6" FontWeight="SemiBold"/>
+        <Button DockPanel.Dock="Right" x:Name="CaptureButton" Content="Capture Revit selection" Click="on_capture"/>
+        <TextBlock Text="Mapping" FontWeight="SemiBold" FontSize="16" VerticalAlignment="Center"/>
+       </DockPanel>
+       <TextBlock x:Name="CaptureSummary" TextWrapping="Wrap" Margin="0,2"/>
+       <TextBlock x:Name="Prerequisites" TextWrapping="Wrap" Foreground="#275E67" Margin="0,0,0,8"/>
+       <DockPanel>
+        <TextBlock DockPanel.Dock="Left" Text="Relationships" FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center" Margin="0,0,10,0"/>
+        <TextBlock DockPanel.Dock="Left" Text="Find" VerticalAlignment="Center" Margin="0,0,6,0"/>
+        <TextBox x:Name="ReviewSearch" ToolTip="Search Activity, element, level, note or status" TextChanged="on_review_filter"/>
+       </DockPanel>
+       <WrapPanel Margin="0,5,0,0">
+        <CheckBox x:Name="OnlyActivity" Content="Target activity only" Checked="on_review_filter" Unchecked="on_review_filter"/>
+        <CheckBox x:Name="OnlyCaptured" Content="Captured only" Checked="on_review_filter" Unchecked="on_review_filter"/>
+        <Button Content="Clear filters" Padding="6,3" Click="on_clear_filters"/>
+       </WrapPanel>
+       <TextBlock x:Name="ReviewStatus" TextWrapping="Wrap" Foreground="#465F6C" Margin="0,0,0,5"/>
+      </StackPanel>
+      <Grid Grid.Row="1">
+       <ListBox x:Name="Relationships" SelectionMode="Extended" SelectionChanged="on_relationship_selection" BorderBrush="#CBD6DB" ScrollViewer.HorizontalScrollBarVisibility="Auto"/>
+       <TextBlock x:Name="EmptyReview" IsHitTestVisible="False" TextWrapping="Wrap" Margin="16,6" Foreground="#506873" VerticalAlignment="Center" HorizontalAlignment="Center" TextAlignment="Center"/>
       </Grid>
-      <Grid Grid.Column="2">
-        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-        <StackPanel>
-          <TextBlock Text="2. Select native elements in Revit" FontWeight="Bold"/>
-          <WrapPanel Margin="0,7,0,0"><Button x:Name="CaptureButton" Content="Capture Revit selection" Click="on_capture"/><Button x:Name="AssignButton" Content="Add captured to Activity" Click="on_assign" Background="#EFC34D"/></WrapPanel>
-          <TextBlock x:Name="CaptureSummary" Text="No captured selection." TextWrapping="Wrap"/><TextBlock x:Name="Prerequisites" TextWrapping="Wrap" Margin="0,4,0,0"/>
-        </StackPanel>
-        <StackPanel Grid.Row="1" Margin="0,10,0,0">
-          <TextBlock Text="3. Review relationships — select rows to edit" FontWeight="Bold"/>
-          <TextBox x:Name="ReviewSearch" ToolTip="Search activity, element Id/UniqueId, category, level, note or status" TextChanged="on_review_filter"/>
-        </StackPanel>
-        <StackPanel Grid.Row="2"><WrapPanel Margin="0,0,0,7">
-          <CheckBox x:Name="OnlyActivity" Content="Target activity only" Checked="on_review_filter" Unchecked="on_review_filter" Margin="0,0,12,0"/>
-          <CheckBox x:Name="OnlyCaptured" Content="Captured elements only" Checked="on_review_filter" Unchecked="on_review_filter"/>
-          <Button Content="Clear review filters" Click="on_clear_filters"/>
-        </WrapPanel><TextBlock x:Name="ReviewStatus" TextWrapping="Wrap" Margin="0,0,0,4"/></StackPanel>
-        <ListBox Grid.Row="3" x:Name="Relationships" SelectionMode="Extended" SelectionChanged="on_relationship_selection"/>
-        <WrapPanel Grid.Row="4" Margin="0,8,0,0">
-          <Button x:Name="SelectButton" Content="Select in Revit" Click="on_select"/>
-          <Button x:Name="ReassignButton" Content="Change Activity" Click="on_reassign"/>
-          <Button x:Name="NoteButton" Content="Edit note" Click="on_note"/>
-          <Button x:Name="RemoveButton" Content="Remove relationships" Click="on_remove"/>
-          <Button x:Name="UndoButton" Content="Undo last edit" Click="on_undo"/>
-        </WrapPanel>
-      </Grid>
-    </Grid>
-    <TextBlock Grid.Row="3" Text="Every confirmed edit is saved externally. Ctrl/Shift selects multiple relationship rows. Whole elements; no RVT writes." TextWrapping="Wrap" Margin="0,8,0,2"/>
-    <TextBox Grid.Row="4" x:Name="Messages" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"/>
+      <WrapPanel Grid.Row="2" Margin="0,7,0,0">
+       <Button x:Name="SelectButton" Content="Select in Revit" Click="on_select"/>
+       <Button x:Name="ReassignButton" Content="Change Activity" Click="on_reassign"/>
+       <Button x:Name="NoteButton" Content="Edit note" Click="on_note"/>
+       <Button x:Name="RemoveButton" Content="Remove links" Click="on_remove"/>
+       <Button x:Name="UndoButton" Content="Undo last edit" Click="on_undo"/>
+      </WrapPanel>
+     </Grid>
+    </Border>
+   </Grid>
+   <GridSplitter Grid.Row="3" Height="3" ResizeDirection="Rows" HorizontalAlignment="Stretch" VerticalAlignment="Center" ToolTip="Resize operation feedback"/>
+   <DockPanel Grid.Row="4">
+    <TextBlock DockPanel.Dock="Top" Text="Operation feedback    ·    Confirmed edits auto-save to the active work file" FontWeight="SemiBold" Margin="0,0,0,4"/>
+    <TextBox x:Name="Messages" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"/>
+   </DockPanel>
   </Grid>
-  </DockPanel>
+ </DockPanel>
 </Window>

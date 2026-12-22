@@ -34,3 +34,50 @@ This entry supersedes earlier pending acceptance labels.
 - Git integration, stable tag and closure: Authorized.
 - Next proposed milestone: REV-01 investigation.
 - REV-01 implementation: Not authorized.
+
+## ACT-01 review candidate · 2026-12-15
+
+PO authorized Activity-level site start and finish, calendar days without
+an approval workflow, and neutral downstream output. Implementation and
+automated evidence supplied for Coordinator review. Native ACT-01 Revit
+verification and PO acceptance remain outstanding. No integration or closure
+is claimed. No schedule replacement, animation or simulation authorized.
+
+## ACT-01 refinement · 17 December 2026
+
+Previous ACT-01 Windows regression reported by PO, 148 passed and 1 skipped.
+Native use identified date rejection, category and reporting restrictions,
+and a residual entity in a WBS label. Authorized refinement covers both
+windows, Structural Foundations only as an added category, and unlinked site
+reports. Native verification of this revision and PO acceptance remain open.
+No integration, stable tag or closure is claimed for ACT-01.
+
+## ACT-01 PO Acceptance and Closure Authorization
+
+Recorded: 2026-12-22.
+
+This entry supersedes the earlier pending ACT-01 acceptance labels.
+
+- Activity-level actual progress: Approved.
+- Site calendar-day precision: Approved.
+- No approval workflow: Approved.
+- Structural Foundations only as an additional category: Approved.
+- Actual reporting for eligible unlinked Activities: Approved.
+- Functional correction and integrated UI/UX refinement: Accepted by PO
+  for the native workflows exercised.
+- Package integrity: 40/40 manifest entries verified.
+- Refinement overlay: 21/21 files verified.
+- Windows regression: 166 tests, 165 passed, 1 skipped.
+- Windows regression failures and errors: 0.
+- Windows regression execution time: 14.282 seconds.
+- Native Revit usage: PO reports successful operation.
+- Three native acceptance items remain deferred until real project usage.
+  Their individual identities were not recorded in this closure evidence.
+  They are not classified as PASS or FAIL.
+- PO authorizes Git integration, stable tagging and milestone closure.
+- Git integration and tagging remain pending execution and verification.
+- Proposed stable tag: act01-actual-progress-stable.
+- XCH-01 investigation: Proposed next milestone, not yet authorized.
+
+No schedule replacement, automatic migration, linked-model expansion,
+animation or simulation implementation is authorized by this closure.
