@@ -2,7 +2,7 @@
 
 Mapper authors, reviews and exchanges relationships between BIM elements and construction schedule activities. This is a standalone product repository; its current application runs **inside Autodesk Revit through pyRevit**, not as a separate executable.
 
-The Product Owner accepted MS-0, MS-1, UI-01 and HELP-01. ACT-01 is a review candidate. See [status](docs/mapping/STATUS.md) and the [Activity progress contract](docs/mapping/ACT01.md).
+The Product Owner accepted MS-0, MS-1, UI-01 and HELP-01. ACT-01 is accepted and closed. XCH-01 investigation is accepted; Construction Simulation is a downstream OKD responsibility. See [status](docs/mapping/STATUS.md) and the [Activity progress contract](docs/mapping/ACT01.md).
 
 ## Supported pilot
 
@@ -14,7 +14,7 @@ The Product Owner accepted MS-0, MS-1, UI-01 and HELP-01. ACT-01 is a review can
 
 ## Install and start
 
-1. For ACT-01 review use the complete baseline `16f13116` with the ACT-01 implementation overlay followed by its refinement. Restart Revit after updating the extension to clear persistent engine imports. Copy `MappingAuthoring.extension` into `%APPDATA%\pyRevit\Extensions`; avoid duplicate copies.
+1. Use the complete accepted repository version at `act01-actual-progress-stable` or a subsequent accepted baseline. Restart Revit after updating the extension to clear persistent engine imports. Copy `MappingAuthoring.extension` into `%APPDATA%\pyRevit\Extensions`; avoid duplicate copies.
 2. Reload pyRevit in the accepted Revit 2026.1 / IronPython 2.7 environment. Open a saved, unmodified, non-workshared host model.
 3. Choose Mapping → Authoring → Mapping. Create a work file with **New mapping…**, or **Open work** to continue.
 4. Expand WBS headings and select an Activity. Select native elements, click **Capture Revit selection**, then **Add to Activity**. Additional activities preserve existing relationships.
@@ -22,6 +22,10 @@ The Product Owner accepted MS-0, MS-1, UI-01 and HELP-01. ACT-01 is a review can
 6. Validate, then choose **Export progress** for site dates plus mapping or **Export mapping** for legacy mapping only. Close work before copying backups.
 
 Open **Help / Quick Guide** in Mapper for offline instructions. The [canonical user guide](MappingAuthoring.extension/lib/suzanoo_mapping/USER_GUIDE.txt) is the exact text the application reads. See [installation](docs/mapping/INSTALL_AND_DESKTOP_ACCEPTANCE.txt), [HELP-01 desktop checklist](docs/mapping/MAPPER_HELP01_DESKTOP_ACCEPTANCE.txt) and [documentation index](docs/mapping/README.md).
+
+## Downstream integration
+
+Mapper remains responsible for BIM-Schedule Mapping, Activity-level Actual Progress Authoring and independent exchange. Construction Simulation belongs to `Suzanoo/okd`. See the [XCH-01 closure and handover](docs/mapping/XCH01.md).
 
 ## Limits
 

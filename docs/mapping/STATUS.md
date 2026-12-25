@@ -82,3 +82,28 @@ This entry supersedes the earlier pending ACT-01 acceptance labels.
 
 No schedule replacement, automatic migration, linked-model expansion,
 animation or simulation implementation is authorized by this closure.
+
+
+## ACT-01 final integration verification
+
+Recorded: 2026-12-25.
+
+- Accepted integration baseline: b36918c8988c5ec914a68e5191319b12568d2223.
+- Local main, remote main and peeled stable tag verified at that baseline.
+- Stable tag: act01-actual-progress-stable.
+- ACT-01: Accepted and closed.
+- Three native acceptance items remain deferred until real project usage.
+- This entry supersedes earlier pending integration labels.
+
+## XCH-01 investigation acceptance and closure
+
+Recorded: 2026-12-25.
+
+- Investigation and handover accepted.
+- Product Owner decisions D1-D5 recorded in [XCH01.md](XCH01.md).
+- Coordinator package review completed.
+- Documentation-only Git integration authorized by PO.
+- No production implementation or runtime contract changes.
+- Construction Simulation transferred to the OKD product direction.
+- No further Mapper milestone is authorized.
+- Remote documentation integration is subject to final Git verification.
